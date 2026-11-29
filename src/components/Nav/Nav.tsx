@@ -77,7 +77,7 @@ export function Nav() {
       <header
         ref={header}
         className={cn(
-          'fixed inset-x-0 top-0 z-[160] bg-bg transition-[border-color,opacity] duration-500',
+          'fixed inset-x-0 top-0 z-[160] bg-bg pt-[env(safe-area-inset-top)] transition-[border-color,opacity] duration-500',
           introDone ? 'opacity-100' : 'opacity-0',
           scrolled || open ? 'border-b border-border' : 'border-b border-transparent',
         )}
@@ -171,7 +171,7 @@ export function Nav() {
                 href={`#${item.id}`}
                 onClick={close}
                 data-menu-line
-                className="flex items-baseline justify-between py-3 font-display text-[clamp(2.6rem,12vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]"
+                className="flex items-baseline justify-between py-3 font-display text-[clamp(2rem,8.6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]"
               >
                 {item.label}
                 <span className="meta">{String(i + 1).padStart(2, '0')}</span>

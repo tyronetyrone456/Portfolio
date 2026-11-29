@@ -160,7 +160,7 @@ export function About() {
           <dl className="col-span-12 grid grid-cols-3 gap-[var(--gutter)] border-t border-border pt-6 md:col-span-8 md:col-start-5">
             {stats.map((stat) => (
               <div key={stat.label}>
-                <dd className="font-display text-[clamp(3rem,7vw,7rem)] leading-[0.85] font-extrabold tracking-[-0.06em] tabular-nums">
+                <dd className="font-display text-[clamp(1.9rem,7vw,7rem)] leading-[0.85] font-extrabold tracking-[-0.06em] tabular-nums">
                   <Counter to={stat.value} />
                   <span className="text-accent">+</span>
                 </dd>

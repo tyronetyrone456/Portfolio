@@ -83,6 +83,7 @@
 /* ---------- Base ---------- */
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   scrollbar-gutter: stable;
   background: var(--bg);
 }
@@ -326,5 +327,21 @@ html.has-cursor :is(input, textarea, select) {
   .link,
   .index-row::before {
     transition: none;
+  }
+}
+
+/* Touch: no hover, so a press fills the row the same way a hover does. */
+@media (hover: none) {
+  .index-row:active::before {
+    transform: scaleY(1);
+    transition-duration: 0.25s;
+  }
+  .index-row:active {
+    color: var(--bg);
+  }
+  .index-row:active .meta,
+  .index-row:active .meta b,
+  .index-row:active .muted {
+    color: color-mix(in oklab, var(--bg) 62%, transparent);
   }
 }
