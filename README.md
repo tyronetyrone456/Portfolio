@@ -3,8 +3,8 @@
 React + Vite + TypeScript + Tailwind CSS v4, with **GSAP** (ScrollTrigger, SplitText), **Lenis** smooth scrolling,
 a Canvas 2D survey-grid hero, and Framer Motion for the case sheets. A static site: all content lives in `src/data/`.
 
-Design: warm archival paper (`#F4F2ED`, ink `#141413`, orange `#D9381E`) with a matte carbon alternate
-(`#0D0D0D`, bone `#EAE8E3`, `#E5484D`); Syne for display, Hanken Grotesk for text, JetBrains Mono for metadata,
+Design: matte carbon (`#0B0B0C`, bone `#EDEAE4`, international orange `#FF4D1C`) with a warm paper alternate
+(`#F4F2ED`, `#141413`, `#D9381E`); Syne for display, Hanken Grotesk for text, JetBrains Mono for metadata,
 Instrument Serif for pull quotes; twelve-column Swiss grid, hairline rules, no shadows or gradients.
 
 ## Run it
@@ -62,7 +62,7 @@ A hidden honeypot field drops basic bot submissions.
   adds a graph from a third-party image service (ghchart.rshah.org); it is off by default.
 - Social/Open Graph image: `public/og-image.svg`. Many platforms need a PNG, so export a 1200×630 `og-image.png`
   and update the two `og:image`/`twitter:image` tags in `index.html`. Add `og:url` once you have a domain.
-- Theme: paper by default with a carbon toggle saved in `localStorage`. Colors, fluid type,
+- Theme: carbon by default with a paper toggle saved in `localStorage`. Colors, fluid type,
   spacing, and easings are CSS variables at the top of `src/styles/index.css`.
 - `prefers-reduced-motion`: no preloader, no smooth scroll, no cursor, static hero. Touch devices keep smooth
   scroll-driven reveals but skip the custom cursor and hover previews; the certificate reel becomes a native swipe row.
@@ -82,3 +82,7 @@ src/
   utils/        helpers
   styles/       global CSS and design tokens
 ```
+
+## Sharing / SEO
+Open Graph, Twitter Card, canonical URL, JSON-LD and a crawlable fallback live in `index.html`; the preview image is
+`public/og-image.png` (1200×630). Update the domain in `index.html`, `public/robots.txt` and `public/sitemap.xml` if it changes.

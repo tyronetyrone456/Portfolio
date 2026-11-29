@@ -3,54 +3,78 @@ import { gsap } from '@/lib/gsap'
 import { useFinePointer } from '@/lib/env'
 
 /**
- * A small accent square tracks the pointer; hovering anything tagged `data-cursor="LABEL"`
- * hangs a mono caption beside it. Fine pointers only: touch keeps the native feel.
+ * A small accent dot tracks the pointer. Over anything tagged `data-cursor="LABEL"` it
+ * morphs into a pill carrying that label and leans toward the target's centre, so it feels
+ * magnetised to the control. Fine pointers only: touch keeps the native feel.
  */
 export function Cursor() {
   const fine = useFinePointer()
   const dot = useRef<HTMLDivElement>(null)
-  const label = useRef<HTMLDivElement>(null)
+  const pill = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!fine) return
     const dotEl = dot.current
-    const labelEl = label.current
-    if (!dotEl || !labelEl) return
+    const pillEl = pill.current
+    if (!dotEl || !pillEl) return
 
     document.documentElement.classList.add('has-cursor')
-    gsap.set([dotEl, labelEl], { opacity: 0 })
+    gsap.set(dotEl, { opacity: 0 })
+    gsap.set(pillEl, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 })
 
-    const dotX = gsap.quickTo(dotEl, 'x', { duration: 0.12, ease: 'power3.out' })
-    const dotY = gsap.quickTo(dotEl, 'y', { duration: 0.12, ease: 'power3.out' })
-    const labelX = gsap.quickTo(labelEl, 'x', { duration: 0.5, ease: 'expo.out' })
-    const labelY = gsap.quickTo(labelEl, 'y', { duration: 0.5, ease: 'expo.out' })
+    const dotX = gsap.quickTo(dotEl, 'x', { duration: 0.1, ease: 'power3.out' })
+    const dotY = gsap.quickTo(dotEl, 'y', { duration: 0.1, ease: 'power3.out' })
+    const pillX = gsap.quickTo(pillEl, 'x', { duration: 0.55, ease: 'expo.out' })
+    const pillY = gsap.quickTo(pillEl, 'y', { duration: 0.55, ease: 'expo.out' })
 
     const pos = { x: 0, y: 0 }
     let shown = false
     let text = ''
+    let target: HTMLElement | null = null
     let grown = false
 
-    const resolve = (target: Element | null) => {
-      const tagged = target?.closest<HTMLElement>('[data-cursor]')
+    // Where the pill should sit: the pointer, pulled 22% of the way to the target's centre.
+    const pillPoint = () => {
+      if (!target) return pos
+      const rect = target.getBoundingClientRect()
+      const cx = rect.left + rect.width / 2
+      const cy = rect.top + rect.height / 2
+      return { x: pos.x + (cx - pos.x) * 0.22, y: pos.y + (cy - pos.y) * 0.22 }
+    }
+
+    const resolve = (el: Element | null) => {
+      const tagged = el?.closest<HTMLElement>('[data-cursor]') ?? null
       const next = tagged?.dataset.cursor ?? ''
-      const interactive = Boolean(target?.closest('a, button, [role="button"], summary, select'))
-      const isText = Boolean(target?.closest('input, textarea'))
+      const interactive = Boolean(el?.closest('a, button, [role="button"], summary, select'))
+      const isText = Boolean(el?.closest('input, textarea'))
+      target = tagged
 
       if (next !== text) {
         text = next
-        labelEl.textContent = next
-        gsap.to(labelEl, { opacity: next ? 1 : 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' })
+        pillEl.textContent = next
+        if (next) {
+          gsap.fromTo(
+            pillEl,
+            { scale: 0.4, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out', overwrite: 'auto' },
+          )
+        } else {
+          gsap.to(pillEl, { scale: 0.4, opacity: 0, duration: 0.35, ease: 'power3.out', overwrite: 'auto' })
+        }
       }
-      const wantGrown = interactive || Boolean(next)
+      const wantGrown = Boolean(next) || interactive
       if (wantGrown !== grown || isText) {
         grown = wantGrown
         gsap.to(dotEl, {
-          scale: isText ? 0 : wantGrown ? 1.9 : 1,
-          duration: 0.6,
+          scale: isText || next ? 0 : interactive ? 2.2 : 1,
+          duration: 0.5,
           ease: 'expo.out',
           overwrite: 'auto',
         })
       }
+      const p = pillPoint()
+      pillX(p.x)
+      pillY(p.y)
     }
 
     const onMove = (event: PointerEvent) => {
@@ -59,13 +83,11 @@ export function Cursor() {
       pos.y = event.clientY
       if (!shown) {
         shown = true
-        gsap.set([dotEl, labelEl], { x: pos.x, y: pos.y })
+        gsap.set([dotEl, pillEl], { x: pos.x, y: pos.y })
         gsap.to(dotEl, { opacity: 1, duration: 0.3 })
       }
       dotX(pos.x)
       dotY(pos.y)
-      labelX(pos.x)
-      labelY(pos.y)
       resolve(event.target as Element | null)
     }
 
@@ -78,13 +100,6 @@ export function Cursor() {
         resolve(document.elementFromPoint(pos.x, pos.y))
       })
     }
-    const onLeave = () => {
-      shown = false
-      gsap.to([dotEl, labelEl], { opacity: 0, duration: 0.2, overwrite: 'auto' })
-    }
-
-    window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('scroll', scheduleRecheck, { passive: true })
     // Sheets wipe in over ~1s and clipped areas are not hit-testable, so look again once they settle.
     let settle = 0
     const onClick = () => {
@@ -92,18 +107,26 @@ export function Cursor() {
       window.clearTimeout(settle)
       settle = window.setTimeout(scheduleRecheck, 1100)
     }
+    const onLeave = () => {
+      shown = false
+      gsap.to([dotEl, pillEl], { opacity: 0, duration: 0.2, overwrite: 'auto' })
+      text = ''
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', scheduleRecheck, { passive: true })
     window.addEventListener('click', onClick)
     document.documentElement.addEventListener('pointerleave', onLeave)
 
     return () => {
       cancelAnimationFrame(recheck)
+      window.clearTimeout(settle)
       document.documentElement.classList.remove('has-cursor')
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', scheduleRecheck)
       window.removeEventListener('click', onClick)
-      window.clearTimeout(settle)
       document.documentElement.removeEventListener('pointerleave', onLeave)
-      gsap.killTweensOf([dotEl, labelEl])
+      gsap.killTweensOf([dotEl, pillEl])
     }
   }, [fine])
 
@@ -112,7 +135,7 @@ export function Cursor() {
   return (
     <div aria-hidden>
       <div ref={dot} className="cursor-dot" />
-      <div ref={label} className="cursor-label" />
+      <div ref={pill} className="cursor-pill" />
     </div>
   )
 }

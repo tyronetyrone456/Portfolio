@@ -1,9 +1,12 @@
 import { useRef } from 'react'
+import { KineticMarquee } from '@/components/KineticMarquee/KineticMarquee'
 import { SectionHead } from '@/components/SectionHead/SectionHead'
 import { skillGroups } from '@/data/skills'
 import { useBatchReveal } from '@/hooks/useBatchReveal'
 
-const total = new Set(skillGroups.flatMap((group) => group.skills)).size
+const tools = Array.from(new Set(skillGroups.flatMap((group) => group.skills)))
+const total = tools.length
+const half = Math.ceil(total / 2)
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function Skills() {
@@ -26,6 +29,25 @@ export function Skills() {
           aside={`${pad(total)} items`}
         />
 
+      </div>
+
+      {/* Two tickers running against each other; both follow scroll velocity and direction. */}
+      <div className="mb-[clamp(3.5rem,7vw,7rem)] space-y-1 border-y border-border-strong py-5">
+        <KineticMarquee
+          items={tools.slice(0, half)}
+          speed={70}
+          className="font-display text-[clamp(2.4rem,7.4vw,7.5rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
+        />
+        <KineticMarquee
+          items={tools.slice(half)}
+          speed={70}
+          reverse
+          outline
+          className="font-display text-[clamp(2.4rem,7.4vw,7.5rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
+        />
+      </div>
+
+      <div className="wrap">
         <ul ref={list} className="border-b border-border-strong">
           {skillGroups.map((group, index) => (
             <li key={group.id} data-reveal-item className="border-t border-border-strong">

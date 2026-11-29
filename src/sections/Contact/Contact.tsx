@@ -50,24 +50,24 @@ export function Contact() {
         {email && (
           <div className="mb-[clamp(3.5rem,7vw,7rem)] border-y border-border-strong py-8 md:py-12">
             <div className="grid-12 items-end gap-y-4">
-              <a
-                href={`mailto:${email}`}
-                data-cursor="WRITE"
-                className="col-span-12 min-w-0 font-display text-[clamp(1.35rem,6vw,6.4rem)] leading-[0.95] font-extrabold tracking-[-0.05em] break-all transition-colors duration-500 hover:text-accent md:col-span-10 md:break-normal"
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label={`Copy email address ${email}`}
+                data-cursor={copied ? 'COPIED' : 'COPY EMAIL'}
+                className="col-span-12 min-w-0 text-left font-display text-[clamp(1.35rem,6vw,6.4rem)] leading-[0.95] font-extrabold tracking-[-0.05em] break-all transition-colors duration-500 hover:text-accent md:col-span-10 md:break-normal"
               >
                 <RevealText as="span" className="block" duration={1.4}>
                   {email}
                 </RevealText>
-              </a>
-              <button
-                type="button"
-                onClick={copyEmail}
-                aria-label="Copy email address"
-                data-cursor={copied ? 'COPIED' : 'COPY'}
-                className="meta col-span-12 justify-self-start text-fg transition-colors hover:text-accent md:col-span-2 md:justify-self-end"
-              >
-                {copied ? 'Copied ✓' : 'Copy address ⧉'}
               </button>
+              <a
+                href={`mailto:${email}`}
+                data-cursor="WRITE"
+                className="link link-arrow meta col-span-12 justify-self-start text-fg md:col-span-2 md:justify-self-end"
+              >
+                Open mail app <span className="arrow">↗</span>
+              </a>
             </div>
           </div>
         )}

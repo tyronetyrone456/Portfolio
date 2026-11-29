@@ -1,6 +1,6 @@
 import { useTheme } from '@/hooks/useTheme'
 
-/** Two stocks, one switch: paper or carbon. Plain mono text, the active stock is underlined. */
+/** Two stocks, one switch: carbon or paper. Plain mono text, the active stock is underlined. */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   const next = theme === 'dark' ? 'paper' : 'carbon'
@@ -13,9 +13,9 @@ export function ThemeToggle() {
       data-cursor="THEME"
       className="meta flex items-center gap-2 transition-colors hover:text-fg"
     >
-      <span className={theme === 'light' ? 'text-fg underline underline-offset-4' : ''}>Paper</span>
-      <span aria-hidden>/</span>
       <span className={theme === 'dark' ? 'text-fg underline underline-offset-4' : ''}>Carbon</span>
+      <span aria-hidden>/</span>
+      <span className={theme === 'light' ? 'text-fg underline underline-offset-4' : ''}>Paper</span>
     </button>
   )
 }
