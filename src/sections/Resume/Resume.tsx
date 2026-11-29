@@ -37,7 +37,7 @@ export function Resume() {
       <div className="wrap">
         <SectionHead
           id="resume"
-          index="08"
+          index="09"
           label="Resume"
           title={
             <>

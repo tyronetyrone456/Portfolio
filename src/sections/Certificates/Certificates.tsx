@@ -200,7 +200,7 @@ export function Certificates() {
       <div className="wrap">
         <SectionHead
           id="certificates"
-          index="04"
+          index="05"
           label="Certificates"
           title={
             <>

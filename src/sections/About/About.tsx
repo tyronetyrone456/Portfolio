@@ -92,7 +92,7 @@ export function About() {
       <div className="wrap">
         <SectionHead
           id="about"
-          index="02"
+          index="03"
           label="About / Background"
           title={
             <>

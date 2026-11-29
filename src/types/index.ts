@@ -43,6 +43,10 @@ export interface Project extends Publishable {
   architecture?: Array<{ layer: string; choice: string; note?: string }>
   /** Key engineering highlights; falls back to `features` when omitted. */
   highlights?: string[]
+  /** The system as tiers, drawn left to right in the overview diagram and compared side by side. */
+  tiers?: Array<{ name: string; role: string; items: string[]; note?: string }>
+  /** Detail crops of `image`, shown as plates. `x`/`y` are the focal point as a 0–1 fraction of the image, `zoom` the magnification. */
+  screens?: Array<{ label: string; x: number; y: number; zoom: number }>
 }
 
 export const CERTIFICATE_CATEGORIES = [
@@ -103,6 +107,15 @@ export interface TimelineEntry extends Publishable {
   period?: string
   description?: string
   highlights?: string[]
+}
+
+export interface FocusArea {
+  id: string
+  title: string
+  /** One line on what the work involves. */
+  summary: string
+  /** Tools and practices that belong to it. */
+  items: string[]
 }
 
 export interface Interest {

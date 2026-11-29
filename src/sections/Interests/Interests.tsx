@@ -14,7 +14,7 @@ export function Interests() {
       <div className="wrap">
         <SectionHead
           id="interests"
-          index="06"
+          index="07"
           label="Interests"
           title={
             <>

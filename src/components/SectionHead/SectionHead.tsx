@@ -21,7 +21,7 @@ interface SectionHeadProps {
  */
 export function SectionHead({ id, index, label, title, description, aside }: SectionHeadProps) {
   return (
-    <header className="mb-[clamp(3.5rem,7vw,7rem)]">
+    <header className="mb-[clamp(2.5rem,5vw,4.5rem)]">
       <div className="rule" />
       <div className="grid-12 pt-4">
         <p className="meta col-span-8 md:col-span-3">
@@ -33,7 +33,7 @@ export function SectionHead({ id, index, label, title, description, aside }: Sec
       <RevealText
         as="h2"
         id={`${id}-title`}
-        className="mt-[clamp(2.5rem,6vw,6rem)] max-w-[14em] text-[length:var(--fs-display)] leading-[0.92] tracking-[-0.04em]"
+        className="mt-[clamp(1.75rem,3.6vw,3.5rem)] max-w-[14em] text-[length:var(--fs-display)] leading-[0.92] tracking-[-0.04em]"
         stagger={0.12}
         duration={1.4}
       >
@@ -41,7 +41,7 @@ export function SectionHead({ id, index, label, title, description, aside }: Sec
       </RevealText>
 
       {description && (
-        <div className="grid-12 mt-10">
+        <div className="grid-12 mt-6 md:mt-8">
           <RevealText
             as="p"
             className="col-span-12 text-[length:var(--fs-lead)] leading-snug text-muted md:col-span-4 md:col-start-9"

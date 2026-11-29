@@ -34,7 +34,7 @@
 
   /* Spacing. */
   --gutter: clamp(1.25rem, 3vw, 3rem);
-  --section-y: clamp(6rem, 12vw, 11rem);
+  --section-y: clamp(4.5rem, 8.5vw, 7.5rem);
   --nav-h: 4rem;
 
   /* Easings, mirrored in GSAP as expo.out / expo.inOut. Heavy: fast out, long settle. */

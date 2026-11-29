@@ -14,6 +14,7 @@ export const navItems: NavItem[] = [
 export const sectionIds = [
   'home',
   'projects',
+  'focus',
   'about',
   'skills',
   'certificates',

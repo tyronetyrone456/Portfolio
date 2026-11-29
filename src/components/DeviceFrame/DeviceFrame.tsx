@@ -70,7 +70,7 @@ export function DeviceFrame({ kind, src, alt, index, title, category, url }: Dev
   )
 
   return (
-    <div ref={stage} className="grid place-items-center px-[clamp(1rem,4vw,3rem)] py-[clamp(2rem,5vw,4.5rem)]">
+    <div ref={stage} className="grid grid-cols-[minmax(0,1fr)] place-items-center px-[clamp(1rem,4vw,3rem)] py-[clamp(2rem,5vw,4.5rem)]">
       <div ref={frame} className={`will-change-transform ${kind === 'browser' ? 'w-full max-w-[52rem]' : ''}`}>
         {kind === 'phone' ? (
           <div className="w-[min(70vw,17rem)] rounded-[2.2rem] border border-border-strong bg-bg p-[0.55rem]">
