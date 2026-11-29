@@ -5,19 +5,19 @@
 export const site = {
   name: 'Tyrone B. Fontanilla',
   initials: 'TF',
-  title: 'IT Student | Aspiring Software Developer',
+  title: 'Mobile & full-stack systems',
   /** Positioning line shown beside the title in the hero and in link previews. */
   role: 'Software Developer & Creative Technologist',
   headline: 'Building Digital Solutions Through Code and Creativity.',
   intro:
-    "I'm a BSIT student passionate about web development, software development, and exploring technologies that solve real-world problems. I enjoy building projects, learning new tools, and continuously improving my technical skills.",
+    'I build mobile and full-stack systems: native Android with Kotlin and Jetpack Compose, cross-platform apps with React Native and Expo, and Django REST backends. I like turning real-world problems into working software, and I keep sharpening the craft.',
 
   /**
    * Small badge in the hero. Only change the label if it is true, e.g.
    * "Open to internships" with tone "open". Tones: neutral | open | busy.
    */
   availability: {
-    label: 'BSIT student · Always learning',
+    label: 'Building · Always learning',
     tone: 'neutral' as 'neutral' | 'open' | 'busy',
   },
 

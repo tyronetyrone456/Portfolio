@@ -26,6 +26,17 @@ export const projects: Project[] = [
       'Favorites and search by title, author, or genre',
       'Local storage with Room',
     ],
+    platform: 'Android (native)',
+    frame: 'phone',
+    problem:
+      'Readers need one place for what they want to read, are reading, and have finished. BookShelf is a personal library that tracks progress page by page and lets readers rate, favorite, and search their collection.',
+    architecture: [
+      { layer: 'Language', choice: 'Kotlin' },
+      { layer: 'Interface', choice: 'Jetpack Compose with Material 3' },
+      { layer: 'Navigation', choice: 'Navigation Compose' },
+      { layer: 'Pattern', choice: 'MVVM' },
+      { layer: 'Persistence', choice: 'Room', note: 'Library data is stored on the device, with a separate account and profile per user.' },
+    ],
     confirmed: true,
   },
   {
@@ -43,6 +54,18 @@ export const projects: Project[] = [
       'Push notifications',
       'Activity logs',
       'PDF and Excel export',
+    ],
+    platform: 'Web & mobile (Expo)',
+    frame: 'browser',
+    problem:
+      'Students and faculty advisers need a straightforward way to arrange consultations. Students book time with advisers, while advisers manage their availability and appointments.',
+    architecture: [
+      { layer: 'Client', choice: 'React Native with Expo', note: 'One codebase runs as a web app and as a mobile app.' },
+      { layer: 'Language', choice: 'TypeScript' },
+      { layer: 'Styling', choice: 'NativeWind' },
+      { layer: 'API', choice: 'Django REST Framework', note: 'Backs the client with a REST API.' },
+      { layer: 'Server', choice: 'Django' },
+      { layer: 'Database', choice: 'PostgreSQL' },
     ],
     image: '/projects/advisched.jpg',
     repoUrl: 'https://github.com/tyronetyrone456/AdviSched',

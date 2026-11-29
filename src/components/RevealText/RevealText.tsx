@@ -60,7 +60,7 @@ export function RevealText({
           duration,
           delay,
           stagger,
-          ease: 'expo.out',
+          ease: 'studio',
           paused: hold,
           scrollTrigger: waitForIntro ? undefined : { trigger: el, start, once: true },
         })

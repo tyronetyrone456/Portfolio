@@ -117,7 +117,7 @@ export function Projects() {
             <div className="meta grid-12 border-t border-border-strong py-2">
               <span className="col-span-2 md:col-span-1">No.</span>
               <span className="col-span-6 md:col-span-6">Project</span>
-              <span className="col-span-2 hidden md:block">Discipline</span>
+              <span className="col-span-2 hidden md:block">Platform</span>
               <span className="col-span-2 hidden md:block">Stack</span>
             </div>
 
@@ -143,12 +143,14 @@ export function Projects() {
                         <b className="accent">{pad(i + 1)}</b> / {pad(filtered.length)}
                       </span>
                       <span className="col-span-12 block min-w-0 md:col-span-6">
-                        <span className="block font-display text-[clamp(2.75rem,8.4vw,8.5rem)] leading-[0.88] font-extrabold tracking-[-0.05em]">
+                        <span className="block font-display text-[clamp(2rem,11.4vw,3.5rem)] leading-[0.88] md:text-[clamp(2.75rem,8.4vw,8.5rem)] font-extrabold tracking-[-0.05em]">
                           {main}
                         </span>
                         <span className="muted mt-3 block max-w-md text-muted">{sub}</span>
                       </span>
                       <span className="meta col-span-6 md:col-span-2 md:col-start-8 md:pt-[1.1em]">
+                        <b>{project.platform ?? project.category}</b>
+                        <br />
                         {project.category}
                       </span>
                       <span className="meta col-span-6 md:col-span-2 md:col-start-10 md:pt-[1.1em]">
@@ -168,7 +170,7 @@ export function Projects() {
               })}
             </ul>
 
-            <FollowPreview slides={slides} active={hovered} width={380} aspect={4 / 5} />
+            <FollowPreview slides={slides} active={hovered} width={440} aspect={6 / 5} />
 
             <Modal
               open={modalOpen}

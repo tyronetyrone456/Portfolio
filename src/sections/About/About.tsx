@@ -93,7 +93,7 @@ export function About() {
         <SectionHead
           id="about"
           index="02"
-          label="About"
+          label="About / Background"
           title={
             <>
               A student who <em className="serif font-normal">builds</em> to learn
@@ -132,7 +132,7 @@ export function About() {
 
           {/* Particulars */}
           <div className="col-span-12 md:col-span-4 md:col-start-6">
-            <p className="meta mb-4">Particulars</p>
+            <p className="meta mb-4">Background</p>
             <dl className="border-b border-border">
               {factRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-border py-3">

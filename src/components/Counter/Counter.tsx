@@ -18,7 +18,7 @@ export function Counter({ to, className }: { to: number; className?: string }) {
     const tween = gsap.to(state, {
       value: to,
       duration: 2,
-      ease: 'expo.out',
+      ease: 'studio',
       paused: true,
       onUpdate: () => {
         el.textContent = String(Math.round(state.value))

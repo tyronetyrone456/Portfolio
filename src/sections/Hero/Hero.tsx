@@ -45,7 +45,7 @@ export function Hero() {
 
     gsap.set(items, { y: 24 })
     const off = onIntroDone(() => {
-      gsap.to(items, { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1, delay: 0.6, overwrite: 'auto' })
+      gsap.to(items, { opacity: 1, y: 0, duration: 1.4, ease: 'studio', stagger: 0.1, delay: 0.6, overwrite: 'auto' })
     })
 
     // The name sinks into the page slower than the scroll, like a plate under glass.
@@ -81,7 +81,7 @@ export function Hero() {
             {profile.facts.location} {COORDINATES}
           </p>
           <p className="meta order-2 col-span-5 text-right md:order-none md:col-span-3">
-            <b>{time || '--:--:--'}</b> UTC+8
+            <b>{time || '--:--:--'}</b> PHT
           </p>
         </div>
 
