@@ -38,6 +38,25 @@ export const projects: Project[] = [
       { layer: 'Server', choice: 'Django' },
       { layer: 'Database', choice: 'PostgreSQL' },
     ],
+    tiers: [
+      {
+        name: 'Mobile client',
+        role: 'React Native + Expo',
+        items: ['React Native', 'Expo', 'TypeScript', 'NativeWind'],
+        note: 'One codebase runs as a web app and as a mobile app.',
+      },
+      {
+        name: 'Backend API',
+        role: 'Django REST',
+        items: ['Django', 'Django REST Framework', 'PostgreSQL'],
+        note: 'A REST API backs the client and stores its data.',
+      },
+    ],
+    screens: [
+      { label: 'Navigation', x: 0.085, y: 0.26, zoom: 2.7 },
+      { label: 'Dashboard', x: 0.36, y: 0.2, zoom: 2.2 },
+      { label: 'Appointment status', x: 0.42, y: 0.64, zoom: 2.2 },
+    ],
     image: '/projects/advisched.jpg',
     repoUrl: 'https://github.com/tyronetyrone456/AdviSched',
     demoUrl: 'https://advi-sched.vercel.app/',

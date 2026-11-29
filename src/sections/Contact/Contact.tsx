@@ -38,7 +38,7 @@ export function Contact() {
       <div className="wrap">
         <SectionHead
           id="contact"
-          index="09"
+          index="10"
           label="Contact"
           title={
             <>

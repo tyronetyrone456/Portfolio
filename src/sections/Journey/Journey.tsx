@@ -30,7 +30,7 @@ export function Journey() {
       <div className="wrap">
         <SectionHead
           id="journey"
-          index="05"
+          index="06"
           label="Education"
           title={
             <>

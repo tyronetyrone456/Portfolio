@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { DeviceFrame } from '@/components/DeviceFrame/DeviceFrame'
+import { ScreenPlates } from '@/components/ScreenPlates/ScreenPlates'
 import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { RevealText } from '@/components/RevealText/RevealText'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
@@ -78,16 +79,17 @@ export function FlagshipProject({ project, index, total, onOpen }: FlagshipProps
         <p className="serif mt-5 max-w-3xl text-[clamp(1.6rem,3.2vw,3.4rem)] leading-[1] text-fg">{sub}</p>
       </div>
 
-      <div className="grid-12 gap-y-10">
-        {/* Frame */}
+      <div className="grid-12 items-start gap-y-10">
+        {/* Frame and detail plates */}
+        <div className="col-span-12 lg:order-2 lg:col-span-8">
         <button
           type="button"
           onClick={() => onOpen(project)}
           data-cursor="VIEW CASE"
           aria-label={`View case: ${project.title}`}
-          className="col-span-12 block text-left lg:order-2 lg:col-span-8"
+          className="block w-full text-left"
         >
-          <span data-flagship-frame className="block border border-border bg-surface-2">
+          <span data-flagship-frame className="block overflow-hidden border border-border bg-surface-2">
             <span data-flagship-plate className="block">
               <DeviceFrame
                 kind={project.frame ?? (project.image ? 'browser' : 'phone')}
@@ -105,9 +107,13 @@ export function FlagshipProject({ project, index, total, onOpen }: FlagshipProps
             <span>Open the case study ↗</span>
           </span>
         </button>
+        {project.image && project.screens && (
+          <ScreenPlates src={project.image} alt={`Detail of ${project.title}`} screens={project.screens} className="mt-6" />
+        )}
+        </div>
 
         {/* Summary */}
-        <div className="col-span-12 flex flex-col justify-between gap-8 lg:order-1 lg:col-span-4">
+        <div className="col-span-12 flex flex-col gap-10 lg:sticky lg:top-24 lg:order-1 lg:col-span-4 lg:self-start">
           <div>
             <p className="meta mb-3">Overview {isSample(project) && <SampleBadge />}</p>
             <p className="max-w-md text-[length:var(--fs-lead)] leading-snug">{project.summary}</p>

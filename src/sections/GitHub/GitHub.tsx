@@ -23,7 +23,7 @@ export function GitHub() {
       <div className="wrap">
         <SectionHead
           id="github"
-          index="07"
+          index="08"
           label="GitHub"
           title={
             <>

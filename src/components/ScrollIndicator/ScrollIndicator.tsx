@@ -7,6 +7,7 @@ import { useIntroDone } from '@/lib/intro'
 const LABELS: Record<string, string> = {
   home: 'Index',
   projects: 'Selected works',
+  focus: 'Engineering focus',
   about: 'About',
   skills: 'Capabilities',
   certificates: 'Certificates',

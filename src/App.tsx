@@ -13,6 +13,7 @@ import { About } from '@/sections/About/About'
 import { Certificates } from '@/sections/Certificates/Certificates'
 import { Contact } from '@/sections/Contact/Contact'
 import { GitHub } from '@/sections/GitHub/GitHub'
+import { Focus } from '@/sections/Focus/Focus'
 import { Hero } from '@/sections/Hero/Hero'
 import { Interests } from '@/sections/Interests/Interests'
 import { Journey } from '@/sections/Journey/Journey'
@@ -42,6 +43,7 @@ export default function App() {
             <main id="main">
               <Hero />
               <Projects />
+              <Focus />
               <About />
               <Skills />
               <Certificates />
