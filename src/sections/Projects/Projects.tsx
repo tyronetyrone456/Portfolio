@@ -14,6 +14,7 @@ import { useBatchReveal } from '@/hooks/useBatchReveal'
 import { cn, selectPublished } from '@/utils'
 import { PROJECT_CATEGORIES } from '@/types'
 import type { Project } from '@/types'
+import { FlagshipProject } from './FlagshipProject'
 import { ProjectDetails } from './ProjectDetails'
 
 const ALL = 'All'
@@ -64,6 +65,16 @@ export function Projects() {
   }, [])
   const closeModal = useCallback(() => setModalOpen(false), [])
   const selectedIndex = selected ? published.indexOf(selected) + 1 : 0
+  const caseSheet = (
+      <Modal
+        open={modalOpen}
+        onClose={closeModal}
+        title={selected?.title ?? 'Project details'}
+        eyebrow={`Case ${pad(selectedIndex)} / ${pad(published.length)}`}
+      >
+        {selected && <ProjectDetails project={selected} index={pad(selectedIndex)} />}
+      </Modal>
+  )
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="section">
@@ -78,7 +89,7 @@ export function Projects() {
             </>
           }
           description="Systems and applications from my coursework and personal practice, each one a chance to apply what I'm learning."
-          aside={`${pad(published.length)} entries`}
+          aside={published.length === 1 ? 'Featured / 01 of 01' : `${pad(published.length)} entries`}
         />
 
         {published.length === 0 ? (
@@ -95,6 +106,11 @@ export function Projects() {
             }
             devHint="Set confirmed: true on an entry in src/data/projects.ts to publish it."
           />
+        ) : published.length === 1 ? (
+          <>
+            <FlagshipProject project={published[0]} index="01" total="01" onOpen={openProject} />
+            {caseSheet}
+          </>
         ) : (
           <>
             {categories.length > 1 && (
@@ -172,14 +188,7 @@ export function Projects() {
 
             <FollowPreview slides={slides} active={hovered} width={440} aspect={6 / 5} />
 
-            <Modal
-              open={modalOpen}
-              onClose={closeModal}
-              title={selected?.title ?? 'Project details'}
-              eyebrow={`Case ${pad(selectedIndex)} / ${pad(published.length)}`}
-            >
-              {selected && <ProjectDetails project={selected} index={pad(selectedIndex)} />}
-            </Modal>
+            {caseSheet}
           </>
         )}
       </div>

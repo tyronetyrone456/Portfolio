@@ -10,7 +10,7 @@ export const site = {
   role: 'Software Developer & Creative Technologist',
   headline: 'Building Digital Solutions Through Code and Creativity.',
   intro:
-    'I build mobile and full-stack systems: native Android with Kotlin and Jetpack Compose, cross-platform apps with React Native and Expo, and Django REST backends. I like turning real-world problems into working software, and I keep sharpening the craft.',
+    'I build mobile and full-stack systems: cross-platform apps with React Native and Expo, backed by Django REST APIs. I like turning real-world problems into working software, and I keep sharpening the craft.',
 
   /**
    * Small badge in the hero. Only change the label if it is true, e.g.
