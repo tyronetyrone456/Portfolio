@@ -111,23 +111,36 @@ export function About() {
             {bio[0]}
           </p>
 
-          {/* Plate */}
+          {/* Plate: a warm off-white mat around natural-colour photograph, with a 1px rim highlight. */}
           {photo && (
-            <div ref={portrait} className="col-span-12 md:col-span-4 md:col-start-1">
-              <div data-portrait-frame className="relative aspect-[4/5] overflow-hidden border border-border-strong bg-surface-2">
-                <img
-                  data-portrait-media
-                  src={photo}
-                  alt={`Portrait of ${site.name}`}
-                  loading="lazy"
-                  className="size-full object-cover object-top grayscale"
-                />
+            <figure ref={portrait} className="group col-span-12 md:col-span-4 md:col-start-1">
+              <div
+                data-portrait-frame
+                className="relative border border-[rgba(237,234,228,0.16)] bg-[#edeae4] p-[clamp(8px,1vw,12px)]"
+                style={{ boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.75), -1px -1px 0 rgba(255,226,190,0.4)' }}
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-white">
+                  <div className="size-full transition-transform duration-[1400ms] [transition-timing-function:var(--ease-out-expo)] group-hover:scale-[1.03]">
+                    <img
+                      data-portrait-media
+                      src={photo}
+                      alt={`Portrait of ${site.name}`}
+                      width={1254}
+                      height={1254}
+                      loading="lazy"
+                      className="size-full object-cover"
+                      style={{ objectPosition: 'center 20%', filter: 'contrast(1.06) saturate(1.05)' }}
+                    />
+                  </div>
+                </div>
               </div>
-              <p className="meta mt-3 flex justify-between">
-                <span>Fig. 01</span>
-                <span>{site.name}</span>
-              </p>
-            </div>
+              <figcaption className="meta mt-3 space-y-1">
+                <span className="block">
+                  <b className="accent">Fig. 01</b> — {site.name}
+                </span>
+                <span className="block">Tayabas / PH — 14.0275° N, 121.5925° E</span>
+              </figcaption>
+            </figure>
           )}
 
           {/* Particulars */}
