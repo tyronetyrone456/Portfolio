@@ -2,18 +2,24 @@ import { useCallback, useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { EASE } from '@/utils/motion'
 
 interface ModalProps {
   open: boolean
   onClose: () => void
+  /** Accessible name of the sheet. */
   title: string
+  /** Mono caption in the top bar, e.g. "Case 01 / 02". */
+  eyebrow?: string
   children: ReactNode
 }
 
-export function Modal({ open, onClose, title, children }: ModalProps) {
+/**
+ * Full-height sheet used as a magazine-style case view. It rises over the page with a
+ * clip-path wipe; the content inside lays itself out on the same twelve-column grid.
+ */
+export function Modal({ open, onClose, title, eyebrow, children }: ModalProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -30,44 +36,41 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          initial={{ clipPath: 'inset(100% 0 0 0)' }}
+          animate={{ clipPath: 'inset(0% 0 0 0)' }}
+          exit={{ clipPath: 'inset(100% 0 0 0)' }}
+          transition={{ duration: 0.9, ease: EASE }}
+          className="fixed inset-0 z-[250] bg-bg text-fg outline-none"
         >
-          <div
-            className="absolute inset-0 bg-black/70"
-            onClick={stableClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            tabIndex={-1}
-            initial={{ opacity: 0, y: 32, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="card relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none outline-none sm:rounded-2xl"
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:px-6">
-              <h3 id={titleId} className="font-display text-lg leading-snug font-semibold sm:text-xl">
-                {title}
-              </h3>
-              <button
-                type="button"
-                onClick={stableClose}
-                aria-label="Close dialog"
-                className="-m-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-              >
-                <X className="size-5" aria-hidden />
-              </button>
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+          <div className="flex h-full flex-col">
+            <div className="border-b border-border">
+              <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
+                <span className="meta">
+                  <b>{eyebrow ?? 'Case'}</b>
+                </span>
+                <button
+                  type="button"
+                  onClick={stableClose}
+                  data-cursor="CLOSE"
+                  className="meta flex items-center gap-3 text-fg transition-colors hover:text-accent"
+                >
+                  Close <span aria-hidden>✕</span>
+                </button>
+              </div>
             </div>
-            <div className="overflow-y-auto overscroll-contain p-5 sm:p-6">{children}</div>
-          </motion.div>
+            {/* Lenis ignores wheel events here, so the sheet scrolls natively. */}
+            <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="wrap py-[clamp(2.5rem,6vw,6rem)]">{children}</div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

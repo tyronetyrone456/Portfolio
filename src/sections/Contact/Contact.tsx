@@ -1,20 +1,18 @@
-import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
-import { SocialIcon } from '@/components/Icons/BrandIcons'
-import { Reveal } from '@/components/Reveal/Reveal'
-import { Section } from '@/components/Section/Section'
+import { useRef, useState } from 'react'
+import { RevealText } from '@/components/RevealText/RevealText'
+import { SectionHead } from '@/components/SectionHead/SectionHead'
 import { site } from '@/data/site'
 import { socialLinks } from '@/data/socialLinks'
+import { useBatchReveal } from '@/hooks/useBatchReveal'
 import { useToast } from '@/hooks/useToast'
 import { isExternalUrl } from '@/utils'
 import { ContactForm } from './ContactForm'
 
-const rowClass =
-  'flex min-h-14 items-center gap-4 rounded-xl border border-border bg-surface px-4 py-3'
-
 export function Contact() {
   const { toast } = useToast()
   const [copied, setCopied] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  useBatchReveal(root)
   const email = site.contact.email
 
   // Email, GitHub, and LinkedIn always get a row; other configured links follow.
@@ -35,61 +33,83 @@ export function Contact() {
   }
 
   return (
-    <Section
-      id="contact"
-      eyebrow="09 / Contact"
-      title="Let's connect"
-      description="Questions, opportunities, or just want to talk tech? I'd like to hear from you."
-    >
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-        <Reveal>
-          <ul className="space-y-3">
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="wrap">
+        <SectionHead
+          id="contact"
+          index="09"
+          label="Contact"
+          title={
+            <>
+              Let&rsquo;s <em className="serif font-normal">connect</em>
+            </>
+          }
+          description="Questions, opportunities, or just want to talk tech? I'd like to hear from you."
+        />
+
+        {email && (
+          <div className="mb-[clamp(3.5rem,7vw,7rem)] border-y border-border-strong py-8 md:py-12">
+            <div className="grid-12 items-end gap-y-4">
+              <a
+                href={`mailto:${email}`}
+                data-cursor="WRITE"
+                className="col-span-12 min-w-0 font-display text-[clamp(1.35rem,6vw,6.4rem)] leading-[0.95] font-extrabold tracking-[-0.05em] break-all transition-colors duration-500 hover:text-accent md:col-span-10 md:break-normal"
+              >
+                <RevealText as="span" className="block" duration={1.4}>
+                  {email}
+                </RevealText>
+              </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label="Copy email address"
+                data-cursor={copied ? 'COPIED' : 'COPY'}
+                className="meta col-span-12 justify-self-start text-fg transition-colors hover:text-accent md:col-span-2 md:justify-self-end"
+              >
+                {copied ? 'Copied ✓' : 'Copy address ⧉'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div ref={root} className="grid-12 gap-y-14">
+          <ul data-reveal-item className="col-span-12 self-start border-b border-border-strong lg:col-span-4">
             {[...core, ...extras].map((link) => {
               const label = link.kind === 'email' ? 'Email' : link.label
               const value = link.kind === 'email' ? email : link.url.replace(/^https?:\/\/(www\.)?/, '')
               return (
-                <li key={link.id} className="flex items-center gap-2">
+                <li key={link.id} className="border-t border-border">
                   {link.url ? (
                     <a
                       href={link.url}
                       {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className={`${rowClass} flex-1 transition-colors hover:border-accent/60`}
+                      data-cursor="OPEN"
+                      className="index-row group block py-4"
                     >
-                      <SocialIcon kind={link.kind} className="size-5 shrink-0 text-accent" />
-                      <span className="min-w-0">
-                        <span className="block text-xs text-subtle">{label}</span>
-                        <span className="block truncate text-sm">{value}</span>
+                      <span className="meta flex justify-between">
+                        {label}
+                        <span aria-hidden className="text-inherit">
+                          ↗
+                        </span>
                       </span>
+                      <span className="mt-1 block break-all font-display text-[1.1rem] font-bold tracking-[-0.02em]">{value}</span>
                     </a>
                   ) : (
-                    <div className={`${rowClass} flex-1 border-dashed`}>
-                      <SocialIcon kind={link.kind} className="size-5 shrink-0 text-subtle" />
-                      <span className="min-w-0">
-                        <span className="block text-xs text-subtle">{label}</span>
-                        <span className="block text-sm text-subtle italic">Coming soon</span>
-                      </span>
+                    <div className="py-4">
+                      <span className="meta block">{label}</span>
+                      <span className="mt-1 block text-subtle">Coming soon</span>
                     </div>
-                  )}
-                  {link.kind === 'email' && email && (
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      aria-label="Copy email address"
-                      className="grid size-14 shrink-0 place-items-center rounded-xl border border-border bg-surface text-muted transition-colors hover:border-accent/60 hover:text-fg"
-                    >
-                      {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-                    </button>
                   )}
                 </li>
               )
             })}
           </ul>
-        </Reveal>
 
-        <Reveal delay={0.1}>
-          <ContactForm />
-        </Reveal>
+          <div data-reveal-item className="col-span-12 lg:col-span-7 lg:col-start-6">
+            <ContactForm />
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }

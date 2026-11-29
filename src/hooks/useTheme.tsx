@@ -14,7 +14,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readInitialTheme(): Theme {
   const applied = document.documentElement.dataset.theme
-  return applied === 'light' ? 'light' : 'dark'
+  return applied === 'dark' ? 'dark' : 'light'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -24,7 +24,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#08080d' : '#f7f7fb')
+      ?.setAttribute('content', theme === 'dark' ? '#0d0d0d' : '#f4f2ed')
     try {
       localStorage.setItem(STORAGE_KEY, theme)
     } catch {

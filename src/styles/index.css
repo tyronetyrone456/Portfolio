@@ -3,41 +3,60 @@
 /* Tie dark: utilities to the theme toggle instead of the OS setting. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ---------- Design tokens ---------- */
-:root {
-  color-scheme: dark;
-  --bg: #0b0c10;
-  --bg-elev: #101218;
-  --surface: #12141a;
-  --surface-2: #181b23;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --fg: #eceef2;
-  --fg-muted: #a3a9b7;
-  --fg-subtle: #7d8496;
-  --accent: #8fb0ff;
-  --accent-2: #8fb0ff;
-  --brand: #3b6cf6;
-  --glow: rgba(59, 108, 246, 0.28);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+/* ---------- Design tokens ----------
+   Two physical stocks: warm archival paper (default) and raw matte carbon.
+   One signal colour each. No gradients, no shadows; surfaces are separated by 1px hairlines. */
+:root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #fafafb;
-  --bg-elev: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f3f4f7;
-  --border: rgba(16, 24, 40, 0.1);
-  --border-strong: rgba(16, 24, 40, 0.24);
-  --fg: #11141b;
-  --fg-muted: #4a5163;
-  --fg-subtle: #646b7d;
-  --accent: #2556d9;
-  --accent-2: #2556d9;
-  --brand: #2556d9;
-  --glow: rgba(37, 86, 217, 0.18);
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --bg: #f4f2ed;
+  --bg-elev: #f4f2ed;
+  --surface: #ece9e2;
+  --surface-2: #e4e0d6;
+  --border: rgba(20, 20, 19, 0.12);
+  --border-strong: rgba(20, 20, 19, 0.34);
+  --fg: #141413;
+  --fg-muted: #4f4d47;
+  --fg-subtle: #6b6860;
+  --accent: #d9381e;
+  --accent-2: #d9381e;
+  --accent-ink: #f4f2ed;
+  --grain-opacity: 0.07;
+
+  /* Fluid type scale. */
+  --fs-mega: clamp(3rem, 10.5vw, 15rem);
+  --fs-display: clamp(2.2rem, 9.4vw, 9rem);
+  --fs-h3: clamp(1.5rem, 2.8vw, 2.75rem);
+  --fs-lead: clamp(1.15rem, 1.5vw, 1.45rem);
+  --fs-body: clamp(0.95rem, 1vw, 1.02rem);
+  --fs-meta: 0.72rem;
+
+  /* Spacing. */
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+  --section-y: clamp(6rem, 12vw, 11rem);
+  --nav-h: 4rem;
+
+  /* Easings, mirrored in GSAP as expo.out / expo.inOut. Heavy: fast out, long settle. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --bg-elev: #0d0d0d;
+  --surface: #151515;
+  --surface-2: #1c1c1c;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --fg: #eae8e3;
+  --fg-muted: #a39f97;
+  --fg-subtle: #85817a;
+  --accent: #e5484d;
+  --accent-2: #e5484d;
+  --accent-ink: #0d0d0d;
+  --grain-opacity: 0.05;
 }
 
 @theme inline {
@@ -52,89 +71,266 @@
   --color-subtle: var(--fg-subtle);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-ink: var(--accent-ink);
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Syne Variable', 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
 }
 
 /* ---------- Base ---------- */
 html {
-  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  background: var(--bg);
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+html.is-scroll-locked {
+  overflow: hidden;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  font-size: var(--fs-body);
+  line-height: 1.55;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--accent) 35%, transparent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 @layer base {
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 6px;
+    outline-offset: 4px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+    overflow-wrap: break-word;
+  }
+  img {
+    -webkit-user-drag: none;
   }
 }
 
-/* ---------- Reusable pieces ---------- */
-h1,
-h2,
-h3 {
-  letter-spacing: -0.02em;
+/* ---------- Layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+/* Twelve-column Swiss grid. Content is placed on columns, never centred by default. */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---------- Type helpers ---------- */
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.meta b {
+  color: var(--fg);
+  font-weight: 500;
+}
+.meta .accent {
+  color: var(--accent);
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+
+/* Text that stays hidden until GSAP has split and positioned it. */
+[data-reveal]:not([data-ready]) {
+  visibility: hidden;
+}
+[data-hero-in] {
+  opacity: 0;
+}
+
+/* ---------- Surfaces ---------- */
+.rule {
+  height: 1px;
+  background: var(--border);
 }
 
 .card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
-  box-shadow: var(--shadow-card);
 }
 
-.card-interactive {
-  transition: transform 0.2s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+/* Paper grain: one static tile, multiplied into the stock. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
 }
-.card-interactive:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-card), 0 16px 32px -20px var(--glow);
-}
-
-.bg-brand {
-  background-color: var(--brand);
-}
-
-.section-divider {
-  height: 1px;
-  background: var(--border);
+:root[data-theme='dark'] .grain {
+  mix-blend-mode: screen;
 }
 
-/* Soft top wash behind the hero. One gradient, no animation. */
-.hero-wash {
+/* Hairline link: the rule retracts on hover. */
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0% 100%;
+  background-size: 100% 1px;
+  transition: background-size 0.7s var(--ease-out-expo), color 0.3s;
+}
+.link:is(:hover, :focus-visible) {
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+}
+.link-arrow .arrow {
+  display: inline-block;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.link-arrow:is(:hover, :focus-visible) .arrow {
+  transform: translate3d(0.25rem, -0.25rem, 0);
+}
+
+/* ---------- Cursor ---------- */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor :is(input, textarea, select) {
+  cursor: text !important;
+}
+.cursor-dot,
+.cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 400;
+  pointer-events: none;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: var(--accent);
+}
+.cursor-label {
+  margin: 14px 0 0 14px;
+  padding: 0.35rem 0.55rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- Floating preview ---------- */
+.follow-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+}
+.follow-slide {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: radial-gradient(60rem 28rem at 70% -10%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 70%);
+  clip-path: inset(100% 0 0 0);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+/* Table rows: ink sweeps up behind the row on hover. */
+.index-row {
+  position: relative;
+  isolation: isolate;
+}
+.index-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .index-row:hover::before {
+    transform: scaleY(1);
+  }
+  .index-row:hover {
+    color: var(--bg);
+  }
+  .index-row:hover .meta,
+  .index-row:hover .meta b,
+  .index-row:hover .muted {
+    color: color-mix(in oklab, var(--bg) 62%, transparent);
+  }
+  .index-row:hover .accent {
+    color: var(--accent);
+  }
+}
+.index-row > * {
+  transition: color 0.4s var(--ease-out-quart), transform 0.8s var(--ease-out-expo);
+}
+
+@media (max-width: 639px) {
+  :root,
+  :root[data-theme='light'],
+  :root[data-theme='dark'] {
+    --fs-mega: 11.6vw;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-interactive:hover {
-    transform: none;
+  .link,
+  .index-row::before {
+    transition: none;
   }
 }

@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.25 }}
-                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border-strong bg-elev p-3.5 text-sm shadow-xl"
+                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 border border-fg bg-bg p-3.5 text-sm"
               >
                 <Icon className={cn('mt-0.5 size-4 shrink-0', toneClass[item.tone])} aria-hidden />
                 <p className="flex-1 text-fg">{item.message}</p>

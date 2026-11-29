@@ -16,7 +16,7 @@ type Status =
 const empty: ContactValues = { name: '', email: '', subject: '', message: '' }
 
 const inputClass =
-  'w-full rounded-xl border bg-surface px-4 py-3 text-sm text-fg transition-colors placeholder:text-subtle hover:border-border-strong'
+  'w-full rounded-none border-0 border-b bg-transparent px-0 py-3 text-[length:var(--fs-lead)] text-fg transition-colors placeholder:text-subtle hover:border-fg focus:border-accent focus:outline-none'
 
 interface FieldProps {
   id: keyof ContactValues
@@ -46,7 +46,7 @@ function Field({ id, label, type = 'text', autoComplete, multiline, value, error
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+      <label htmlFor={id} className="meta mb-1 block">
         {label}
       </label>
       {multiline ? <textarea rows={5} {...shared} className={cn(shared.className, 'resize-y')} /> : <input type={type} {...shared} />}
@@ -141,8 +141,8 @@ export function ContactForm() {
   const sending = status.kind === 'sending'
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="card space-y-5 p-6 sm:p-8">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="relative space-y-8">
+      <div className="grid gap-8 sm:grid-cols-2">
         <Field id="name" label="Name" autoComplete="name" value={values.name} error={errors.name} onChange={handleChange} />
         <Field id="email" label="Email" type="email" autoComplete="email" value={values.email} error={errors.email} onChange={handleChange} />
       </div>
@@ -155,7 +155,7 @@ export function ContactForm() {
         <input ref={honeypot} id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <Button type="submit" icon={Send} disabled={sending} className="w-full sm:w-auto">
+      <Button type="submit" icon={Send} disabled={sending} cursorLabel="SEND" className="w-full sm:w-auto">
         {sending ? 'Sending…' : 'Send message'}
       </Button>
 
@@ -163,7 +163,7 @@ export function ContactForm() {
         {(status.kind === 'success' || status.kind === 'error') && (
           <p
             className={cn(
-              'flex items-start gap-2 rounded-xl border p-3.5 text-sm',
+              'flex items-start gap-2 border p-4 text-sm',
               status.kind === 'success'
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                 : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
@@ -180,7 +180,7 @@ export function ContactForm() {
       </div>
 
       {import.meta.env.DEV && !site.contact.email && !site.contact.formEndpoint && (
-        <p className="rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs text-subtle">
+        <p className="meta border border-border px-3 py-2">
           dev note: set contact.email (mailto fallback) or contact.formEndpoint in src/data/site.ts.
         </p>
       )}

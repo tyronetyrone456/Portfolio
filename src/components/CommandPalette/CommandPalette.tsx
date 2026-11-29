@@ -9,7 +9,8 @@ import { socialLinks } from '@/data/socialLinks'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useResumeStatus } from '@/hooks/useResumeAvailable'
 import { useTheme } from '@/hooks/useTheme'
-import { cn, isExternalUrl, prefersReducedMotion } from '@/utils'
+import { scrollToTarget } from '@/lib/scroll'
+import { cn, isExternalUrl } from '@/utils'
 import { EASE } from '@/utils/motion'
 
 interface Command {
@@ -69,7 +70,8 @@ export function CommandPalette() {
 
   const commands = useMemo<Command[]>(() => {
     const goTo = (id: string) => () => {
-      document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      const el = document.getElementById(id)
+      if (el) scrollToTarget(id === 'home' ? 0 : el)
       history.replaceState(null, '', `#${id}`)
     }
     const list: Command[] = navItems.map((item) => ({
@@ -151,7 +153,7 @@ export function CommandPalette() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[90] flex items-start justify-center bg-black/50 px-4 pt-[14vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[260] flex items-start justify-center bg-bg/90 px-4 pt-[14vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -181,12 +183,12 @@ export function CommandPalette() {
                 aria-label="Search commands"
                 className="h-14 w-full bg-transparent text-base text-fg outline-none placeholder:text-subtle"
               />
-              <kbd className="hidden rounded-md border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-subtle sm:block">
+              <kbd className="hidden border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-subtle sm:block">
                 Esc
               </kbd>
             </div>
 
-            <ul ref={listRef} role="listbox" aria-label="Commands" className="max-h-80 overflow-y-auto p-2">
+            <ul ref={listRef} role="listbox" aria-label="Commands" data-lenis-prevent className="max-h-80 overflow-y-auto p-2">
               {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-subtle">No results</li>}
               {results.map((command, index) => {
                 const Icon = command.icon
@@ -207,7 +209,7 @@ export function CommandPalette() {
                       onMouseMove={() => setActive(index)}
                       onClick={() => runCommand(command)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                        'flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors',
                         isActive ? 'bg-surface-2 text-fg' : 'text-muted',
                       )}
                     >
