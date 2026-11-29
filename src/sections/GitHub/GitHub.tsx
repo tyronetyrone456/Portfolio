@@ -1,12 +1,14 @@
+import { useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { Button } from '@/components/Button/Button'
 import { GithubIcon } from '@/components/Icons/BrandIcons'
-import { Reveal, Stagger, StaggerItem } from '@/components/Reveal/Reveal'
+import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
-import { Section } from '@/components/Section/Section'
+import { SectionHead } from '@/components/SectionHead/SectionHead'
+import { SwapText } from '@/components/SwapText/SwapText'
 import { Tag } from '@/components/Tag/Tag'
 import { repositories } from '@/data/repositories'
 import { site } from '@/data/site'
+import { useBatchReveal } from '@/hooks/useBatchReveal'
 import { isSample, selectPublished } from '@/utils'
 
 const { username, showContributionGraph } = site.github
@@ -14,80 +16,99 @@ const published = selectPublished(repositories)
 const profileUrl = username ? `https://github.com/${username}` : ''
 
 export function GitHub() {
+  const root = useRef<HTMLDivElement>(null)
+  useBatchReveal(root)
+
   // Nothing real to show yet: skip the whole section rather than render an empty shell.
   if (!username && published.length === 0) return null
 
   return (
-    <Section
-      id="github"
-      eyebrow="07 / GitHub"
-      title="Open source & code"
-      description="A selection of repositories and my developer activity."
-    >
-      {profileUrl && (
-        <Reveal className="card mb-8 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <span className="grid size-12 place-items-center rounded-xl border border-border bg-surface-2">
-              <GithubIcon className="size-6" />
-            </span>
-            <div>
-              <p className="font-display text-lg font-semibold">@{username}</p>
-              <p className="text-sm text-muted">GitHub profile</p>
+    <section id="github" aria-labelledby="github-title" className="section">
+      <div className="wrap">
+        <SectionHead
+          id="github"
+          index="07"
+          label="GitHub"
+          title={
+            <>
+              Open source &amp; <em className="serif font-normal">code</em>
+            </>
+          }
+          description="A selection of repositories and my developer activity."
+        />
+
+        <div ref={root}>
+          {profileUrl && (
+            <div data-reveal-item className="border-y border-border">
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="VISIT"
+                className="group flex items-center justify-between gap-6 py-8 md:py-12"
+              >
+                <span className="flex min-w-0 items-center gap-5">
+                  <GithubIcon className="hidden size-10 shrink-0 sm:block" />
+                  <span className="min-w-0">
+                    <span className="meta block">GitHub profile</span>
+                    <span className="block truncate font-display text-[clamp(2rem,6.4vw,7rem)] leading-none font-semibold tracking-[-0.05em] transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] group-hover:translate-x-[1.4vw]">
+                      @{username}
+                    </span>
+                  </span>
+                </span>
+                <Magnetic strength={0.4}>
+                  <span className="grid size-16 shrink-0 place-items-center rounded-full border border-border-strong transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-ink md:size-24">
+                    <ArrowUpRight className="size-7 md:size-9" aria-hidden />
+                  </span>
+                </Magnetic>
+              </a>
             </div>
-          </div>
-          <Button href={profileUrl} variant="secondary" icon={ArrowUpRight}>
-            View profile
-          </Button>
-        </Reveal>
-      )}
+          )}
 
-      {profileUrl && showContributionGraph && (
-        <Reveal className="card mb-8 overflow-x-auto p-5">
-          <img
-            src={`https://ghchart.rshah.org/${encodeURIComponent(username)}`}
-            alt={`GitHub contribution graph for ${username}`}
-            loading="lazy"
-            className="min-w-[640px] dark:invert dark:hue-rotate-180"
-          />
-        </Reveal>
-      )}
+          {profileUrl && showContributionGraph && (
+            <div data-reveal-item className="mt-8 overflow-x-auto border border-border p-5">
+              <img
+                src={`https://ghchart.rshah.org/${encodeURIComponent(username)}`}
+                alt={`GitHub contribution graph for ${username}`}
+                loading="lazy"
+                className="min-w-[640px] dark:invert dark:hue-rotate-180"
+              />
+            </div>
+          )}
 
-      {published.length > 0 && (
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" gap={0.07}>
-          {published.map((repo) => (
-            <StaggerItem key={repo.id} className="h-full">
-              <article className="card card-interactive flex h-full flex-col p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="truncate font-mono text-base font-semibold">{repo.name}</h3>
-                  {isSample(repo) && <SampleBadge />}
-                </div>
-                <p className="mt-2 text-sm text-muted">{repo.description}</p>
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {repo.tags.map((tag) => (
-                    <li key={tag}>
-                      <Tag>{tag}</Tag>
-                    </li>
-                  ))}
-                </ul>
-                {repo.url && (
-                  <div className="mt-auto pt-5">
-                    <Button
+          {published.length > 0 && (
+            <ul className="mt-10 border-b border-border">
+              {published.map((repo) => (
+                <li key={repo.id} data-reveal-item className="grid gap-3 border-t border-border py-6 md:grid-cols-12">
+                  <h3 className="flex items-center gap-3 font-mono text-lg font-medium tracking-normal md:col-span-4">
+                    {repo.name}
+                    {isSample(repo) && <SampleBadge />}
+                  </h3>
+                  <p className="text-muted md:col-span-4">{repo.description}</p>
+                  <ul className="flex flex-wrap gap-2 md:col-span-3">
+                    {repo.tags.map((tag) => (
+                      <li key={tag}>
+                        <Tag>{tag}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                  {repo.url && (
+                    <a
                       href={repo.url}
-                      variant="ghost"
-                      size="sm"
-                      icon={GithubIcon}
-                      iconPosition="left"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       aria-label={`${repo.name} repository on GitHub`}
+                      className="meta text-fg md:col-span-1 md:text-right"
                     >
-                      Repository
-                    </Button>
-                  </div>
-                )}
-              </article>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      )}
-    </Section>
+                      <SwapText>Repo ↗</SwapText>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

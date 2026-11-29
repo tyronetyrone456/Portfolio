@@ -1,13 +1,16 @@
-import { motion } from 'framer-motion'
-import { ArrowRight, Download, Mail, MapPin } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react'
 import { Button } from '@/components/Button/Button'
-import { Container } from '@/components/Container/Container'
+import { HeroCanvas } from '@/components/HeroCanvas/HeroCanvas'
+import { RevealText } from '@/components/RevealText/RevealText'
 import { profile } from '@/data/profile'
 import { site } from '@/data/site'
+import { useLocalTime } from '@/hooks/useLocalTime'
 import { useResumeStatus } from '@/hooks/useResumeAvailable'
+import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { reducedMotion } from '@/lib/env'
+import { onIntroDone } from '@/lib/intro'
 import { cn } from '@/utils'
-import { EASE, fadeUp, stagger } from '@/utils/motion'
-import { HeroStats } from './HeroStats'
 
 const badgeTone = {
   neutral: 'bg-accent',
@@ -15,103 +18,141 @@ const badgeTone = {
   busy: 'bg-amber-500',
 } as const
 
+// Tayabas City, Quezon.
+const COORDINATES = '14.03°N 121.59°E'
+
 export function Hero() {
+  const section = useRef<HTMLElement>(null)
+  const nameBlock = useRef<HTMLDivElement>(null)
   const resumeStatus = useResumeStatus()
-  const { photo, facts } = profile
+  const time = useLocalTime('Asia/Manila')
+  const [firstName, ...rest] = site.name.split(' ')
+  const lastName = rest.pop() ?? ''
+  const middle = rest.join(' ')
+
+  useEffect(() => {
+    const root = section.current
+    if (!root) return
+    const items = gsap.utils.toArray<HTMLElement>('[data-hero-in]', root)
+
+    if (reducedMotion()) {
+      gsap.set(items, { opacity: 1 })
+      return
+    }
+
+    gsap.set(items, { y: 28 })
+    const off = onIntroDone(() => {
+      gsap.to(items, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, delay: 0.55, overwrite: 'auto' })
+    })
+
+    // Parallax: the name drifts up and the field dims as the hero leaves.
+    const ctx = gsap.context(() => {
+      gsap.to(nameBlock.current, {
+        yPercent: -14,
+        ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
+      })
+      gsap.to('[data-hero-canvas]', {
+        opacity: 0.15,
+        ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
+      })
+    }, root)
+
+    return () => {
+      off()
+      ctx.revert()
+      ScrollTrigger.refresh()
+    }
+  }, [])
 
   return (
     <section
+      ref={section}
       id="home"
       aria-labelledby="home-title"
-      className="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-20"
+      className="relative min-h-svh overflow-hidden"
     >
-      <div className="hero-wash" aria-hidden />
+      <div data-hero-canvas className="absolute inset-0">
+        <HeroCanvas />
+      </div>
 
-      <Container className="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <motion.div className="min-w-0" variants={stagger(0.08, 0.05)} initial="hidden" animate="show">
-          <motion.p
-            variants={fadeUp}
-            className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-muted"
-          >
+      <div className="wrap relative flex min-h-svh flex-col justify-between pt-[calc(var(--nav-h)+1.75rem)] pb-8">
+        {/* Status row: availability, coordinates, live local time. */}
+        <div className="meta grid gap-3 sm:grid-cols-3" data-hero-in>
+          <span className="flex items-center gap-2.5">
             <span className="relative flex size-2" aria-hidden>
-              <span className={cn('absolute inline-flex size-full rounded-full opacity-60 motion-safe:animate-ping', badgeTone[site.availability.tone])} />
+              <span
+                className={cn(
+                  'absolute inline-flex size-full rounded-full opacity-60 motion-safe:animate-ping',
+                  badgeTone[site.availability.tone],
+                )}
+              />
               <span className={cn('relative inline-flex size-2 rounded-full', badgeTone[site.availability.tone])} />
             </span>
-            {site.availability.label}
-          </motion.p>
+            <strong>{site.availability.label}</strong>
+          </span>
+          <span className="sm:text-center">
+            {profile.facts.location} — {COORDINATES}
+          </span>
+          <span className="sm:text-right">
+            <strong>{time || '--:--:--'}</strong> UTC+8
+          </span>
+        </div>
 
-          <motion.h1
-            id="home-title"
-            variants={fadeUp}
-            className="mt-6 font-display text-5xl leading-[1.04] font-semibold tracking-tight sm:text-6xl lg:text-[4.25rem]"
-          >
-            {site.name}
-          </motion.h1>
-
-          <motion.p variants={fadeUp} className="mt-5 font-mono text-sm font-medium text-accent">
-            {site.title}
-          </motion.p>
-
-          <motion.p variants={fadeUp} className="mt-7 max-w-xl text-xl leading-snug font-medium text-fg sm:text-2xl">
-            {site.headline}
-          </motion.p>
-
-          <motion.p variants={fadeUp} className="mt-4 max-w-xl text-base text-muted sm:text-lg">
-            {site.intro}
-          </motion.p>
-
-          <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button href="#projects" icon={ArrowRight}>
-              View my projects
-            </Button>
-            {resumeStatus === 'available' && (
-              <Button
-                href={site.resume.path}
-                download={site.resume.downloadName}
-                variant="secondary"
-                icon={Download}
-                iconPosition="left"
+        <div>
+          <div ref={nameBlock}>
+            <h1 id="home-title" className="display text-[length:var(--fs-mega)] text-fg" aria-label={site.name}>
+              <RevealText as="span" className="block sm:pl-[9vw]" waitForIntro stagger={0.1} duration={1.5}>
+                {middle ? `${firstName} ${middle}` : firstName}
+              </RevealText>
+              <RevealText
+                as="span"
+                className="block -mt-[0.06em]"
+                waitForIntro
+                stagger={0.1}
+                duration={1.5}
+                delay={0.12}
               >
-                Download resume
-              </Button>
-            )}
-            <Button href="#contact" variant="ghost" icon={Mail} iconPosition="left">
-              Contact me
-            </Button>
-          </motion.div>
-        </motion.div>
+                {lastName}
+              </RevealText>
+            </h1>
+          </div>
 
-        <motion.aside
-          aria-label="Profile summary"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}
-          className="mx-auto w-full max-w-sm min-w-0 lg:max-w-none"
-        >
-          <div className="card overflow-hidden">
-            {photo && (
-              <img
-                src={photo}
-                alt={`Portrait of ${site.name}`}
-                width={600}
-                height={560}
-                className="aspect-[6/5] w-full object-cover object-top"
-              />
-            )}
-            <div className="p-6">
-              <p className="text-lg font-semibold tracking-tight">{site.name}</p>
-              <p className="mt-0.5 text-sm text-muted">{facts.degree}</p>
-              {facts.location && (
-                <p className="mt-3 flex items-center gap-1.5 text-sm text-subtle">
-                  <MapPin className="size-4 shrink-0" aria-hidden />
-                  {facts.location}
-                </p>
+          <div className="mt-[clamp(2rem,4vw,4.5rem)] grid items-end gap-10 border-t border-border pt-6 md:grid-cols-12">
+            <div className="md:col-span-5" data-hero-in>
+              <p className="meta mb-4">[ {site.title} ]</p>
+              <p className="max-w-md font-display text-[length:var(--fs-h3)] leading-[1.05] font-medium tracking-[-0.03em]">
+                {site.headline}
+              </p>
+            </div>
+
+            <div className="md:col-span-4 md:col-start-7" data-hero-in>
+              <p className="max-w-md text-muted">{site.intro}</p>
+            </div>
+
+            <div className="flex flex-col items-start gap-3 md:col-span-2 md:col-start-11 md:items-end" data-hero-in>
+              <Button href="#projects" icon={ArrowDown} cursorLabel="SCROLL">
+                View work
+              </Button>
+              {resumeStatus === 'available' && (
+                <Button
+                  href={site.resume.path}
+                  download={site.resume.downloadName}
+                  variant="secondary"
+                  icon={ArrowUpRight}
+                  cursorLabel="DOWNLOAD"
+                >
+                  Resume
+                </Button>
               )}
-              <HeroStats />
+              <Button href="#contact" variant="ghost" icon={Mail} iconPosition="left">
+                Contact
+              </Button>
             </div>
           </div>
-        </motion.aside>
-      </Container>
+        </div>
+      </div>
     </section>
   )
 }

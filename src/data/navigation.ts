@@ -2,9 +2,9 @@ import type { NavItem } from '@/types'
 
 export const navItems: NavItem[] = [
   { id: 'home', label: 'Home' },
+  { id: 'projects', label: 'Work' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Stack' },
   { id: 'certificates', label: 'Certificates' },
   { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
@@ -13,9 +13,9 @@ export const navItems: NavItem[] = [
 /** Every section on the page, used for scroll-spy (superset of the nav). */
 export const sectionIds = [
   'home',
+  'projects',
   'about',
   'skills',
-  'projects',
   'certificates',
   'journey',
   'interests',

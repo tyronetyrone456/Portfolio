@@ -9,9 +9,9 @@ import { formatMonthYear, isSample } from '@/utils'
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs font-medium tracking-wide text-subtle uppercase">{label}</dt>
-      <dd className="mt-0.5 text-sm text-fg">{children}</dd>
+    <div className="border-b border-border pb-3">
+      <dt className="meta">{label}</dt>
+      <dd className="mt-1 text-sm text-fg">{children}</dd>
     </div>
   )
 }
@@ -20,8 +20,8 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
   const relatedProject = projects.find((p) => p.id === certificate.relatedProjectId)
 
   return (
-    <div className="space-y-6">
-      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface-2">
+    <div className="space-y-10">
+      <div className="aspect-[4/3] overflow-hidden border border-border bg-surface-2">
         <Thumbnail
           src={certificate.image}
           alt={`Certificate: ${certificate.title}`}
@@ -32,12 +32,12 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Tag>{certificate.category}</Tag>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="meta">{certificate.category}</span>
         {isSample(certificate) && <SampleBadge />}
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-2">
+      <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
         <Row label="Issued by">{certificate.issuer}</Row>
         <Row label="Platform">{certificate.platform}</Row>
         <Row label="Completed">{formatMonthYear(certificate.completedOn)}</Row>
@@ -47,7 +47,7 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
 
       {certificate.skills.length > 0 && (
         <div>
-          <h4 className="mb-3 text-sm font-semibold">Skills learned</h4>
+          <h4 className="meta mb-4">// Skills learned</h4>
           <ul className="flex flex-wrap gap-2">
             {certificate.skills.map((skill) => (
               <li key={skill}>
@@ -58,16 +58,16 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
         </div>
       )}
 
-      <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-8">
         {certificate.credentialUrl ? (
-          <Button href={certificate.credentialUrl} icon={BadgeCheck}>
+          <Button href={certificate.credentialUrl} icon={BadgeCheck} cursorLabel="VERIFY">
             Verify credential
           </Button>
         ) : (
-          <p className="text-sm text-subtle">No public verification link has been added.</p>
+          <p className="meta">No public verification link has been added.</p>
         )}
         {certificate.pdf && (
-          <Button href={certificate.pdf} variant="secondary" icon={FileText} iconPosition="left">
+          <Button href={certificate.pdf} variant="secondary" icon={FileText} iconPosition="left" cursorLabel="PDF">
             View PDF
           </Button>
         )}

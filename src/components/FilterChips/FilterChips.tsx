@@ -23,26 +23,27 @@ export function FilterChips({ label, groupId, options, value, onChange, counts }
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option)}
+            data-cursor="FILTER"
             className={cn(
-              'relative min-h-10 rounded-lg border px-4 text-sm font-medium transition-colors',
+              'relative h-10 rounded-full border px-4 font-mono text-[0.7rem] tracking-[0.09em] uppercase transition-colors duration-300',
               active
-                ? 'border-transparent text-white'
-                : 'border-border bg-surface text-muted hover:border-border-strong hover:text-fg',
+                ? 'border-transparent text-bg'
+                : 'border-border-strong text-muted hover:border-fg hover:text-fg',
             )}
           >
             {active && (
               <motion.span
                 layoutId={`chip-${groupId}`}
-                className="bg-brand absolute inset-0 rounded-lg"
-                transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                className="absolute inset-0 rounded-full bg-fg"
+                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
               />
             )}
             <span className="relative">
               {option}
               {counts && counts[option] !== undefined && (
-                <span className={cn('ml-1.5 text-xs', active ? 'text-white/80' : 'text-subtle')}>
+                <sup className={cn('ml-1 text-[0.6rem]', active ? 'text-bg/70' : 'text-subtle')}>
                   {counts[option]}
-                </span>
+                </sup>
               )}
             </span>
           </button>

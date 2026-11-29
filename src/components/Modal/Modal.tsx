@@ -30,43 +30,43 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[250] flex items-end justify-center sm:items-center sm:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.3 }}
         >
-          <div
-            className="absolute inset-0 bg-black/70"
-            onClick={stableClose}
-            aria-hidden="true"
-          />
+          <div className="absolute inset-0 bg-bg/80 backdrop-blur-md" onClick={stableClose} aria-hidden="true" />
           <motion.div
             ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 32, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="card relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-b-none outline-none sm:rounded-2xl"
+            initial={{ clipPath: 'inset(100% 0 0 0)' }}
+            animate={{ clipPath: 'inset(0% 0 0 0)' }}
+            exit={{ clipPath: 'inset(100% 0 0 0)' }}
+            transition={{ duration: 0.7, ease: EASE }}
+            className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col border border-border-strong bg-bg outline-none"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:px-6">
-              <h3 id={titleId} className="font-display text-lg leading-snug font-semibold sm:text-xl">
+            <div className="flex items-start justify-between gap-6 border-b border-border p-5 sm:px-8 sm:py-6">
+              <h3 id={titleId} className="max-w-[28ch] text-[length:var(--fs-h3)] leading-[1.02] font-semibold">
                 {title}
               </h3>
               <button
                 type="button"
                 onClick={stableClose}
                 aria-label="Close dialog"
-                className="-m-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                data-cursor="CLOSE"
+                className="grid size-11 shrink-0 place-items-center rounded-full border border-border-strong transition-colors hover:border-fg hover:bg-fg hover:text-bg"
               >
                 <X className="size-5" aria-hidden />
               </button>
             </div>
-            <div className="overflow-y-auto overscroll-contain p-5 sm:p-6">{children}</div>
+            {/* Lenis ignores wheel events here, so the dialog scrolls natively. */}
+            <div data-lenis-prevent className="overflow-y-auto overscroll-contain p-5 sm:p-8">
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       )}

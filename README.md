@@ -1,7 +1,7 @@
 # Tyrone B. Fontanilla — Portfolio
 
-React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion + Lucide.
-A static site: all content lives in `src/data/`.
+React + Vite + TypeScript + Tailwind CSS v4, with **GSAP** (ScrollTrigger, SplitText), **Lenis** smooth scrolling,
+a raw WebGL hero, and Framer Motion for dialogs. A static site: all content lives in `src/data/`.
 
 ## Run it
 
@@ -58,18 +58,23 @@ A hidden honeypot field drops basic bot submissions.
   adds a graph from a third-party image service (ghchart.rshah.org); it is off by default.
 - Social/Open Graph image: `public/og-image.svg`. Many platforms need a PNG, so export a 1200×630 `og-image.png`
   and update the two `og:image`/`twitter:image` tags in `index.html`. Add `og:url` once you have a domain.
-- Theme: dark by default, toggle saved in `localStorage`. Colors are CSS variables at the top of `src/styles/index.css`.
-- `prefers-reduced-motion` is respected (Framer `MotionConfig` + CSS).
+- Theme: obsidian (dark) by default with an alabaster (light) toggle saved in `localStorage`. Colors, fluid type,
+  spacing, and easings are CSS variables at the top of `src/styles/index.css`.
+- `prefers-reduced-motion`: no preloader, no smooth scroll, no cursor, static hero. Touch devices keep smooth
+  scroll-driven reveals but skip the custom cursor, magnetic pull, and hover previews.
+- Cursor labels: add `data-cursor="LABEL"` to any link or button to show a label in the custom cursor.
 
 ## Structure
 
 ```
 src/
-  components/   reusable UI (Button, Navbar, Modal, ProjectCard, CertificateCard, ...)
-  sections/     page sections (Hero, About, Skills, Projects, Certificates, Journey, ...)
+  lib/          GSAP setup, Lenis smooth-scroll provider, scroll lock, preloader state, device checks
+  components/   Preloader, Cursor, Magnetic, SwapText, RevealText (SplitText masks), KineticMarquee,
+                FollowPreview (spring-chased hover card), HeroCanvas (WebGL), Nav, Footer, Modal, ...
+  sections/     Hero, Projects ("Selected works"), About, Skills ("Stack"), Certificates, Journey, ...
   data/         all editable content
-  hooks/        theme, toast, scroll-spy, focus trap, resume check
+  hooks/        theme, toast, scroll-spy, focus trap, magnetic, batch reveal, local time, resume check
   types/        shared TypeScript types
-  utils/        helpers and motion presets
+  utils/        helpers
   styles/       global CSS and design tokens
 ```

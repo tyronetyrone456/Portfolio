@@ -1,11 +1,14 @@
 import { MotionConfig } from 'framer-motion'
 import { CommandPalette } from '@/components/CommandPalette/CommandPalette'
+import { Cursor } from '@/components/Cursor/Cursor'
 import { Footer } from '@/components/Footer/Footer'
-import { Navbar } from '@/components/Navbar/Navbar'
+import { Grain } from '@/components/Grain/Grain'
+import { Nav } from '@/components/Nav/Nav'
+import { Preloader } from '@/components/Preloader/Preloader'
 import { ScrollProgress } from '@/components/ScrollProgress/ScrollProgress'
-import { ScrollToTop } from '@/components/ScrollToTop/ScrollToTop'
 import { ThemeProvider } from '@/hooks/useTheme'
 import { ToastProvider } from '@/hooks/useToast'
+import { SmoothScroll } from '@/lib/scroll'
 import { About } from '@/sections/About/About'
 import { Certificates } from '@/sections/Certificates/Certificates'
 import { Contact } from '@/sections/Contact/Contact'
@@ -23,29 +26,33 @@ export default function App() {
       <ToastProvider>
         {/* "user" disables transform/layout animation for people who prefer reduced motion. */}
         <MotionConfig reducedMotion="user">
-          <a
-            href="#main"
-            className="sr-only z-[100] rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-          >
-            Skip to content
-          </a>
-          <ScrollProgress />
-          <Navbar />
-          <CommandPalette />
-          <main id="main">
-            <Hero />
-            <About />
-            <Skills />
-            <Projects />
-            <Certificates />
-            <Journey />
-            <Interests />
-            <GitHub />
-            <Resume />
-            <Contact />
-          </main>
-          <Footer />
-          <ScrollToTop />
+          <SmoothScroll>
+            <a
+              href="#main"
+              className="sr-only z-[500] rounded-full bg-accent px-5 py-2.5 font-mono text-xs text-ink uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            >
+              Skip to content
+            </a>
+            <Preloader />
+            <Cursor />
+            <Grain />
+            <ScrollProgress />
+            <Nav />
+            <CommandPalette />
+            <main id="main">
+              <Hero />
+              <Projects />
+              <About />
+              <Skills />
+              <Certificates />
+              <Journey />
+              <Interests />
+              <GitHub />
+              <Resume />
+              <Contact />
+            </main>
+            <Footer />
+          </SmoothScroll>
         </MotionConfig>
       </ToastProvider>
     </ThemeProvider>

@@ -1,7 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/hooks/useTheme'
 
+/** Obsidian / alabaster switch. A single sliding dot inside a hairline pill. */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
@@ -11,24 +10,16 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${next} theme`}
-      className="grid size-11 place-items-center overflow-hidden rounded-xl border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-fg"
+      data-cursor="THEME"
+      className="group flex h-9 items-center gap-2.5 rounded-full border border-border-strong px-1.5 pr-3 font-mono text-[0.68rem] tracking-[0.1em] text-muted uppercase transition-colors hover:border-fg hover:text-fg"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={theme}
-          initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
-          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-          exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
-          transition={{ duration: 0.18 }}
-          className="grid place-items-center"
-        >
-          {theme === 'dark' ? (
-            <Sun className="size-[18px]" aria-hidden />
-          ) : (
-            <Moon className="size-[18px]" aria-hidden />
-          )}
-        </motion.span>
-      </AnimatePresence>
+      <span className="relative h-6 w-10 rounded-full bg-surface-2" aria-hidden>
+        <span
+          className="absolute top-1 left-1 size-4 rounded-full bg-accent transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)]"
+          style={{ transform: theme === 'dark' ? 'translateX(0)' : 'translateX(16px)' }}
+        />
+      </span>
+      {theme === 'dark' ? 'Dark' : 'Light'}
     </button>
   )
 }
