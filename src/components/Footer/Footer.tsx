@@ -1,3 +1,4 @@
+import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { navItems } from '@/data/navigation'
 import { profile } from '@/data/profile'
 import { site } from '@/data/site'
@@ -39,13 +40,16 @@ export function Footer() {
               <ul className="space-y-1">
                 {links.map((link) => (
                   <li key={link.id}>
-                    <a
-                      href={link.url}
-                      {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="link link-arrow"
-                    >
-                      {link.label} <span className="arrow">↗</span>
-                    </a>
+                    <Magnetic strength={0.25}>
+                      <a
+                        href={link.url}
+                        {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        data-cursor={link.kind === 'email' ? 'WRITE' : link.label.toUpperCase()}
+                        className="link link-arrow"
+                      >
+                        {link.label} <span className="arrow">↗</span>
+                      </a>
+                    </Magnetic>
                   </li>
                 ))}
               </ul>
@@ -55,7 +59,7 @@ export function Footer() {
           <div className="col-span-12 md:col-span-2 md:col-start-11 md:text-right">
             <p className="meta mb-4">Local time</p>
             <p className="meta">
-              <b>{time || '--:--:--'}</b> UTC+8
+              <b>{time || '--:--:--'}</b> PHT
             </p>
             <p className="meta">{profile.facts.location}</p>
             <button

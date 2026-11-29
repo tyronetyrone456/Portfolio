@@ -21,6 +21,7 @@ const LABELS: Record<string, string> = {
 export function ScrollIndicator() {
   const percent = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
+  const topBar = useRef<HTMLDivElement>(null)
   const introDone = useIntroDone()
   const active = useActiveSection(sectionIds)
   const order = sectionIds.indexOf(active)
@@ -34,13 +35,22 @@ export function ScrollIndicator() {
         const p = self.progress
         if (percent.current) percent.current.textContent = String(Math.round(p * 100)).padStart(3, '0')
         if (bar.current) bar.current.style.transform = `scaleY(${p})`
+        if (topBar.current) topBar.current.style.transform = `scaleX(${p})`
       },
     })
     return () => trigger.kill()
   }, [])
 
   return (
-    <div
+    <>
+      {/* Phones and tablets: a hairline progress bar along the top edge. */}
+      <div
+        ref={topBar}
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-[210] h-[2px] origin-left bg-accent lg:hidden"
+        style={{ transform: 'scaleX(0)' }}
+      />
+      <div
       aria-hidden
       className="meta pointer-events-none fixed top-1/2 right-0 z-[170] hidden -translate-y-1/2 flex-col items-center gap-3 bg-bg px-1.5 py-3 transition-opacity duration-700 lg:flex"
       style={{ opacity: introDone ? 1 : 0 }}
@@ -57,5 +67,6 @@ export function ScrollIndicator() {
         {String(Math.max(order, 0)).padStart(2, '0')} / {String(sectionIds.length - 1).padStart(2, '0')} {LABELS[active] ?? ''}
       </span>
     </div>
+  </>
   )
 }

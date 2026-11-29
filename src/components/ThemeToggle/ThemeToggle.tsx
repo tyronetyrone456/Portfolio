@@ -11,7 +11,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={`Switch to ${next} theme`}
       data-cursor="THEME"
-      className="meta flex items-center gap-2 transition-colors hover:text-fg"
+      className="meta flex shrink-0 items-center gap-2 whitespace-nowrap transition-colors hover:text-fg"
     >
       <span className={theme === 'dark' ? 'text-fg underline underline-offset-4' : ''}>Carbon</span>
       <span aria-hidden>/</span>

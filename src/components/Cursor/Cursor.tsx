@@ -24,8 +24,8 @@ export function Cursor() {
 
     const dotX = gsap.quickTo(dotEl, 'x', { duration: 0.1, ease: 'power3.out' })
     const dotY = gsap.quickTo(dotEl, 'y', { duration: 0.1, ease: 'power3.out' })
-    const pillX = gsap.quickTo(pillEl, 'x', { duration: 0.55, ease: 'expo.out' })
-    const pillY = gsap.quickTo(pillEl, 'y', { duration: 0.55, ease: 'expo.out' })
+    const pillX = gsap.quickTo(pillEl, 'x', { duration: 0.55, ease: 'studio' })
+    const pillY = gsap.quickTo(pillEl, 'y', { duration: 0.55, ease: 'studio' })
 
     const pos = { x: 0, y: 0 }
     let shown = false
@@ -56,7 +56,7 @@ export function Cursor() {
           gsap.fromTo(
             pillEl,
             { scale: 0.4, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out', overwrite: 'auto' },
+            { scale: 1, opacity: 1, duration: 0.7, ease: 'studio', overwrite: 'auto' },
           )
         } else {
           gsap.to(pillEl, { scale: 0.4, opacity: 0, duration: 0.35, ease: 'power3.out', overwrite: 'auto' })
@@ -68,7 +68,7 @@ export function Cursor() {
         gsap.to(dotEl, {
           scale: isText || next ? 0 : interactive ? 2.2 : 1,
           duration: 0.5,
-          ease: 'expo.out',
+          ease: 'studio',
           overwrite: 'auto',
         })
       }

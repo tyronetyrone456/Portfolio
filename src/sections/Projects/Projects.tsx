@@ -14,6 +14,7 @@ import { useBatchReveal } from '@/hooks/useBatchReveal'
 import { cn, selectPublished } from '@/utils'
 import { PROJECT_CATEGORIES } from '@/types'
 import type { Project } from '@/types'
+import { FlagshipProject } from './FlagshipProject'
 import { ProjectDetails } from './ProjectDetails'
 
 const ALL = 'All'
@@ -64,6 +65,16 @@ export function Projects() {
   }, [])
   const closeModal = useCallback(() => setModalOpen(false), [])
   const selectedIndex = selected ? published.indexOf(selected) + 1 : 0
+  const caseSheet = (
+      <Modal
+        open={modalOpen}
+        onClose={closeModal}
+        title={selected?.title ?? 'Project details'}
+        eyebrow={`Case ${pad(selectedIndex)} / ${pad(published.length)}`}
+      >
+        {selected && <ProjectDetails project={selected} index={pad(selectedIndex)} />}
+      </Modal>
+  )
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="section">
@@ -78,7 +89,7 @@ export function Projects() {
             </>
           }
           description="Systems and applications from my coursework and personal practice, each one a chance to apply what I'm learning."
-          aside={`${pad(published.length)} entries`}
+          aside={published.length === 1 ? 'Featured / 01 of 01' : `${pad(published.length)} entries`}
         />
 
         {published.length === 0 ? (
@@ -95,6 +106,11 @@ export function Projects() {
             }
             devHint="Set confirmed: true on an entry in src/data/projects.ts to publish it."
           />
+        ) : published.length === 1 ? (
+          <>
+            <FlagshipProject project={published[0]} index="01" total="01" onOpen={openProject} />
+            {caseSheet}
+          </>
         ) : (
           <>
             {categories.length > 1 && (
@@ -117,7 +133,7 @@ export function Projects() {
             <div className="meta grid-12 border-t border-border-strong py-2">
               <span className="col-span-2 md:col-span-1">No.</span>
               <span className="col-span-6 md:col-span-6">Project</span>
-              <span className="col-span-2 hidden md:block">Discipline</span>
+              <span className="col-span-2 hidden md:block">Platform</span>
               <span className="col-span-2 hidden md:block">Stack</span>
             </div>
 
@@ -143,12 +159,14 @@ export function Projects() {
                         <b className="accent">{pad(i + 1)}</b> / {pad(filtered.length)}
                       </span>
                       <span className="col-span-12 block min-w-0 md:col-span-6">
-                        <span className="block font-display text-[clamp(2.75rem,8.4vw,8.5rem)] leading-[0.88] font-extrabold tracking-[-0.05em]">
+                        <span className="block font-display text-[clamp(2rem,11.4vw,3.5rem)] leading-[0.88] md:text-[clamp(2.75rem,8.4vw,8.5rem)] font-extrabold tracking-[-0.05em]">
                           {main}
                         </span>
                         <span className="muted mt-3 block max-w-md text-muted">{sub}</span>
                       </span>
                       <span className="meta col-span-6 md:col-span-2 md:col-start-8 md:pt-[1.1em]">
+                        <b>{project.platform ?? project.category}</b>
+                        <br />
                         {project.category}
                       </span>
                       <span className="meta col-span-6 md:col-span-2 md:col-start-10 md:pt-[1.1em]">
@@ -168,16 +186,9 @@ export function Projects() {
               })}
             </ul>
 
-            <FollowPreview slides={slides} active={hovered} width={380} aspect={4 / 5} />
+            <FollowPreview slides={slides} active={hovered} width={440} aspect={6 / 5} />
 
-            <Modal
-              open={modalOpen}
-              onClose={closeModal}
-              title={selected?.title ?? 'Project details'}
-              eyebrow={`Case ${pad(selectedIndex)} / ${pad(published.length)}`}
-            >
-              {selected && <ProjectDetails project={selected} index={pad(selectedIndex)} />}
-            </Modal>
+            {caseSheet}
           </>
         )}
       </div>

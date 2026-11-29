@@ -45,7 +45,7 @@ export function Hero() {
 
     gsap.set(items, { y: 24 })
     const off = onIntroDone(() => {
-      gsap.to(items, { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1, delay: 0.6, overwrite: 'auto' })
+      gsap.to(items, { opacity: 1, y: 0, duration: 1.4, ease: 'studio', stagger: 0.1, delay: 0.6, overwrite: 'auto' })
     })
 
     // The name sinks into the page slower than the scroll, like a plate under glass.
@@ -70,18 +70,18 @@ export function Hero() {
       <div className="wrap relative flex min-h-svh flex-col pt-[calc(var(--nav-h)+1.25rem)] pb-8">
         {/* Colophon row: four columns of live metadata. */}
         <div className="grid-12 gap-y-3 border-b border-border pb-4" ref={rise(1)} style={{ opacity: 0 }}>
-          <p className="meta col-span-6 md:col-span-3">
+          <p className="meta order-1 col-span-7 md:order-none md:col-span-3">
             <b className="accent">(00)</b>&nbsp;&nbsp;Portfolio / {new Date().getFullYear()}
           </p>
-          <p className="meta col-span-6 flex items-center gap-2 md:col-span-3">
+          <p className="meta order-3 col-span-12 flex items-center gap-2 md:order-none md:col-span-3">
             <span aria-hidden className={cn('size-1.5', tone[site.availability.tone])} />
             <b>{site.availability.label}</b>
           </p>
-          <p className="meta col-span-6 md:col-span-3">
+          <p className="meta order-4 col-span-12 md:order-none md:col-span-3">
             {profile.facts.location} {COORDINATES}
           </p>
-          <p className="meta col-span-6 md:col-span-3 md:text-right">
-            <b>{time || '--:--:--'}</b> UTC+8
+          <p className="meta order-2 col-span-5 text-right md:order-none md:col-span-3">
+            <b>{time || '--:--:--'}</b> PHT
           </p>
         </div>
 

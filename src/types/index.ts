@@ -33,6 +33,16 @@ export interface Project extends Publishable {
   image?: string
   repoUrl?: string
   demoUrl?: string
+  /** Where it runs, shown in the index row, e.g. "Android (native)". */
+  platform?: string
+  /** Which device frame holds the screenshot in the case view. */
+  frame?: 'phone' | 'browser'
+  /** The problem the project addresses, in one or two sentences. */
+  problem?: string
+  /** System architecture / tech-stack decisions, one line per layer. */
+  architecture?: Array<{ layer: string; choice: string; note?: string }>
+  /** Key engineering highlights; falls back to `features` when omitted. */
+  highlights?: string[]
 }
 
 export const CERTIFICATE_CATEGORIES = [

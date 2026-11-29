@@ -46,7 +46,7 @@ export function Preloader() {
 
     const ctx = gsap.context(() => {
       gsap.set(barEl, { scaleX: 0, transformOrigin: '0% 50%' })
-      gsap.from('[data-pre-in]', { opacity: 0, y: 14, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.1 })
+      gsap.from('[data-pre-in]', { opacity: 0, y: 14, duration: 1, ease: 'studio', stagger: 0.08, delay: 0.1 })
 
       const progress = gsap.to(counter, {
         value: 100,

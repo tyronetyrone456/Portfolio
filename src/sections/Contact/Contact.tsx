@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { RevealText } from '@/components/RevealText/RevealText'
 import { SectionHead } from '@/components/SectionHead/SectionHead'
 import { site } from '@/data/site'
@@ -61,13 +62,13 @@ export function Contact() {
                   {email}
                 </RevealText>
               </button>
-              <a
-                href={`mailto:${email}`}
-                data-cursor="WRITE"
-                className="link link-arrow meta col-span-12 justify-self-start text-fg md:col-span-2 md:justify-self-end"
-              >
-                Open mail app <span className="arrow">↗</span>
-              </a>
+              <div className="col-span-12 justify-self-start md:col-span-2 md:justify-self-end">
+                <Magnetic strength={0.3}>
+                  <a href={`mailto:${email}`} data-cursor="WRITE" className="link link-arrow meta text-fg">
+                    Open mail app <span className="arrow">↗</span>
+                  </a>
+                </Magnetic>
+              </div>
             </div>
           </div>
         )}
@@ -83,7 +84,7 @@ export function Contact() {
                     <a
                       href={link.url}
                       {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      data-cursor="OPEN"
+                      data-cursor={link.kind === 'email' ? 'WRITE' : link.label.toUpperCase()}
                       className="index-row group block py-4"
                     >
                       <span className="meta flex justify-between">

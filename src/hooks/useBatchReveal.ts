@@ -22,7 +22,7 @@ export function useBatchReveal(container: RefObject<HTMLElement | null>, deps: u
         once: true,
         onEnter: (batch) => {
           batch.forEach((el) => ((el as HTMLElement).dataset.revealed = '1'))
-          gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, overwrite: true })
+          gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: 'studio', stagger: 0.07, overwrite: true })
         },
       })
     }, root)

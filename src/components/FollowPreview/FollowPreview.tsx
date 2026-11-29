@@ -18,7 +18,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 /**
  * Preview card that chases the cursor on a damped spring. Horizontal velocity tilts it a few
  * degrees so it feels like a print on a string. Slides swap with a clip-path wipe while the
- * media inside settles from scale 1.25. Transform/opacity/clip-path only.
+ * media inside settles from scale 1.15. Transform/opacity/clip-path only.
  */
 export function FollowPreview({ slides, active, width, aspect }: FollowPreviewProps) {
   const fine = useFinePointer()
@@ -79,7 +79,7 @@ export function FollowPreview({ slides, active, width, aspect }: FollowPreviewPr
         scale: 0.82,
         opacity: 0,
         duration: reduced ? 0 : 0.45,
-        ease: 'expo.out',
+        ease: 'studio',
         overwrite: 'auto',
         onComplete: () => {
           if (state.current.active === null) outerEl.style.opacity = '0'
@@ -89,7 +89,7 @@ export function FollowPreview({ slides, active, width, aspect }: FollowPreviewPr
     }
 
     outerEl.style.opacity = '1'
-    gsap.to(popEl, { scale: 1, opacity: 1, duration: reduced ? 0 : 0.6, ease: 'expo.out', overwrite: 'auto' })
+    gsap.to(popEl, { scale: 1, opacity: 1, duration: reduced ? 0 : 0.9, ease: 'studio', overwrite: 'auto' })
 
     const next = slideRefs.current[active]
     if (!next || previous === active) {
@@ -102,11 +102,11 @@ export function FollowPreview({ slides, active, width, aspect }: FollowPreviewPr
     gsap.set(next, { zIndex: state.current.z, clipPath: 'inset(100% 0% 0% 0%)' })
     gsap.to(next, {
       clipPath: 'inset(0% 0% 0% 0%)',
-      duration: reduced ? 0 : 0.8,
-      ease: 'expo.out',
+      duration: reduced ? 0 : 1.1,
+      ease: 'studio',
       overwrite: 'auto',
     })
-    if (media) gsap.fromTo(media, { scale: 1.25 }, { scale: 1, duration: reduced ? 0 : 1.1, ease: 'expo.out', overwrite: 'auto' })
+    if (media) gsap.fromTo(media, { scale: 1.15 }, { scale: 1, duration: reduced ? 0 : 1.4, ease: 'studio', overwrite: 'auto' })
   }, [active, fine, reduced])
 
   if (!fine) return null

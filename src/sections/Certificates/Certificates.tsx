@@ -270,6 +270,12 @@ export function Certificates() {
                 </span>
               </div>
             )}
+            {!pinned && results.length > 1 && (
+              <p className="meta mb-4 flex justify-between px-[var(--gutter)]">
+                <span>Swipe through the reel</span>
+                <span aria-hidden>→</span>
+              </p>
+            )}
             <div
               ref={trackRef}
               data-lenis-prevent-touch

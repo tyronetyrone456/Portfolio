@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { openCommandPalette } from '@/components/CommandPalette/CommandPalette'
+import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle'
 import { navItems, resolveNavId, sectionIds } from '@/data/navigation'
 import { site } from '@/data/site'
@@ -42,7 +43,7 @@ export function Nav() {
         setScrolled(y > 40)
         if (openRef.current) return
         const hide = y > 240 && self.direction === 1
-        gsap.to(el, { yPercent: hide ? -105 : 0, duration: 0.8, ease: 'expo.out', overwrite: 'auto' })
+        gsap.to(el, { yPercent: hide ? -105 : 0, duration: 0.8, ease: 'studio', overwrite: 'auto' })
       },
     })
     return () => trigger.kill()
@@ -63,7 +64,7 @@ export function Nav() {
         gsap.fromTo(
           '[data-menu-line]',
           { yPercent: 105 },
-          { yPercent: 0, duration: instant ? 0 : 1.2, ease: 'expo.out', stagger: 0.06, delay: instant ? 0 : 0.35 },
+          { yPercent: 0, duration: instant ? 0 : 1.2, ease: 'studio', stagger: 0.06, delay: instant ? 0 : 0.35 },
         )
       } else {
         gsap.set(el, { clipPath: 'inset(0 0 100% 0)' })
@@ -77,7 +78,7 @@ export function Nav() {
       <header
         ref={header}
         className={cn(
-          'fixed inset-x-0 top-0 z-[160] bg-bg transition-[border-color,opacity] duration-500',
+          'fixed inset-x-0 top-0 z-[160] bg-bg pt-[env(safe-area-inset-top)] transition-[border-color,opacity] duration-500',
           introDone ? 'opacity-100' : 'opacity-0',
           scrolled || open ? 'border-b border-border' : 'border-b border-transparent',
         )}
@@ -87,18 +88,18 @@ export function Nav() {
             href="#home"
             aria-label={`${site.name}, back to top`}
             data-cursor="TOP"
-            className="flex items-baseline gap-3"
+            className="flex shrink-0 items-baseline gap-3 whitespace-nowrap"
           >
             <span className="font-display text-[1.35rem] leading-none font-extrabold tracking-[-0.05em]">
               T. Fontanilla
             </span>
-            <span className="meta hidden sm:inline">
+            <span className="meta hidden xl:inline">
               <b className="accent">®</b> {site.initials}
             </span>
           </a>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-baseline gap-8">
+            <ul className="flex items-baseline gap-5 xl:gap-8">
               {links.map((item, i) => {
                 const active = item.id === activeId
                 return (
@@ -119,21 +120,23 @@ export function Nav() {
 
           <div className="flex items-center gap-6">
             {resumeStatus === 'available' && (
-              <a
-                href={site.resume.path}
-                download={site.resume.downloadName}
-                data-cursor="DOWNLOAD"
-                className="link link-arrow meta hidden text-fg xl:inline"
-              >
-                Résumé <span className="arrow">↓</span>
-              </a>
+              <Magnetic strength={0.3} display="hidden xl:inline-flex">
+                <a
+                  href={site.resume.path}
+                  download={site.resume.downloadName}
+                  data-cursor="DOWNLOAD"
+                  className="link link-arrow meta text-fg"
+                >
+                  Résumé <span className="arrow">↓</span>
+                </a>
+              </Magnetic>
             )}
             <button
               type="button"
               onClick={openCommandPalette}
               aria-label="Open command palette"
               data-cursor="SEARCH"
-              className="meta hidden transition-colors hover:text-fg md:inline"
+              className="meta hidden whitespace-nowrap transition-colors hover:text-fg xl:inline"
             >
               <kbd>Ctrl K</kbd>
             </button>
@@ -171,7 +174,7 @@ export function Nav() {
                 href={`#${item.id}`}
                 onClick={close}
                 data-menu-line
-                className="flex items-baseline justify-between py-3 font-display text-[clamp(2.6rem,12vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]"
+                className="flex items-baseline justify-between py-3 font-display text-[clamp(2rem,8.6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]"
               >
                 {item.label}
                 <span className="meta">{String(i + 1).padStart(2, '0')}</span>

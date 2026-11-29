@@ -26,7 +26,8 @@ export function HeroField() {
     const pointer = { x: -1000, y: -1000, tx: -1000, ty: -1000 }
     let width = 0
     let height = 0
-    let ink = 'rgba(20,20,19,0.16)'
+    let inkRgb = '237,234,228'
+    let inkAlpha = 0.15
     let accent = '#d9381e'
     let visible = true
     let dirty = true
@@ -36,7 +37,7 @@ export function HeroField() {
       const fg = style.getPropertyValue('--fg').trim()
       accent = style.getPropertyValue('--accent').trim() || accent
       const n = parseInt(fg.replace('#', ''), 16)
-      ink = Number.isNaN(n) ? ink : `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0.15)`
+      if (!Number.isNaN(n)) inkRgb = `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`
       dirty = true
     }
     readColors()
@@ -46,6 +47,7 @@ export function HeroField() {
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       width = rect.width
+      inkAlpha = width < 700 ? 0.085 : 0.15
       height = rect.height
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
@@ -79,7 +81,7 @@ export function HeroField() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
       ctx.lineWidth = 1
-      ctx.strokeStyle = ink
+      ctx.strokeStyle = `rgba(${inkRgb},${inkAlpha})`
       ctx.beginPath()
       for (let x = 0; x <= width + CELL; x += CELL) {
         for (let y = 0; y <= height + STEP; y += STEP) {

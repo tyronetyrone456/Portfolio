@@ -93,7 +93,7 @@ export function About() {
         <SectionHead
           id="about"
           index="02"
-          label="About"
+          label="About / Background"
           title={
             <>
               A student who <em className="serif font-normal">builds</em> to learn
@@ -132,7 +132,7 @@ export function About() {
 
           {/* Particulars */}
           <div className="col-span-12 md:col-span-4 md:col-start-6">
-            <p className="meta mb-4">Particulars</p>
+            <p className="meta mb-4">Background</p>
             <dl className="border-b border-border">
               {factRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-border py-3">
@@ -160,7 +160,7 @@ export function About() {
           <dl className="col-span-12 grid grid-cols-3 gap-[var(--gutter)] border-t border-border pt-6 md:col-span-8 md:col-start-5">
             {stats.map((stat) => (
               <div key={stat.label}>
-                <dd className="font-display text-[clamp(3rem,7vw,7rem)] leading-[0.85] font-extrabold tracking-[-0.06em] tabular-nums">
+                <dd className="font-display text-[clamp(1.9rem,7vw,7rem)] leading-[0.85] font-extrabold tracking-[-0.06em] tabular-nums">
                   <Counter to={stat.value} />
                   <span className="text-accent">+</span>
                 </dd>
