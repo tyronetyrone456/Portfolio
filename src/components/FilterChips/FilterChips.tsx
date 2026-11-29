@@ -1,10 +1,9 @@
-import { motion } from 'framer-motion'
 import { cn } from '@/utils'
 
 interface FilterChipsProps {
   /** Accessible name for the group. */
   label: string
-  /** Unique per group; scopes the animated highlight. */
+  /** Unique per group. */
   groupId: string
   options: string[]
   value: string
@@ -12,9 +11,10 @@ interface FilterChipsProps {
   counts?: Record<string, number>
 }
 
+/** Mono filter tabs: the active one is a solid ink block, the rest are hairline outlines. */
 export function FilterChips({ label, groupId, options, value, onChange, counts }: FilterChipsProps) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} data-group={groupId} className="flex flex-wrap gap-x-1.5 gap-y-1.5">
       {options.map((option) => {
         const active = option === value
         return (
@@ -25,27 +25,14 @@ export function FilterChips({ label, groupId, options, value, onChange, counts }
             onClick={() => onChange(option)}
             data-cursor="FILTER"
             className={cn(
-              'relative h-10 rounded-full border px-4 font-mono text-[0.7rem] tracking-[0.09em] uppercase transition-colors duration-300',
-              active
-                ? 'border-transparent text-bg'
-                : 'border-border-strong text-muted hover:border-fg hover:text-fg',
+              'h-9 border px-3 font-mono text-[0.7rem] tracking-[0.04em] uppercase transition-colors duration-300',
+              active ? 'border-fg bg-fg text-bg' : 'border-border-strong text-muted hover:border-fg hover:text-fg',
             )}
           >
-            {active && (
-              <motion.span
-                layoutId={`chip-${groupId}`}
-                className="absolute inset-0 rounded-full bg-fg"
-                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-              />
+            {option}
+            {counts && counts[option] !== undefined && (
+              <span className={cn('ml-1.5', active ? 'text-bg/60' : 'text-subtle')}>{counts[option]}</span>
             )}
-            <span className="relative">
-              {option}
-              {counts && counts[option] !== undefined && (
-                <sup className={cn('ml-1 text-[0.6rem]', active ? 'text-bg/70' : 'text-subtle')}>
-                  {counts[option]}
-                </sup>
-              )}
-            </span>
           </button>
         )
       })}

@@ -45,25 +45,26 @@ export function Resume() {
             </>
           }
           description="A concise summary of my education, skills, projects, and experience."
+          aside="PDF"
         />
 
-        <div ref={root} className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-          <div data-reveal-item>
+        <div ref={root} className="grid-12 gap-y-12">
+          <div data-reveal-item className="col-span-12 lg:col-span-5">
             <ResumeSummary rows={rows} />
           </div>
 
-          <div data-reveal-item>
+          <div data-reveal-item className="col-span-12 lg:col-span-6 lg:col-start-7">
             {status === 'available' ? (
               <div className="border border-border-strong">
                 <object
                   data={`${site.resume.path}#view=FitH`}
                   type="application/pdf"
                   aria-label="Resume PDF preview"
-                  className="hidden h-[520px] w-full md:block"
+                  className="hidden h-[560px] w-full md:block"
                 >
                   <span className="sr-only">PDF preview is not supported in this browser.</span>
                 </object>
-                <div className="flex flex-col gap-3 border-border p-5 sm:flex-row md:border-t">
+                <div className="flex flex-col gap-3 border-border p-4 sm:flex-row md:border-t">
                   <Button
                     href={site.resume.path}
                     download={site.resume.downloadName}
@@ -71,7 +72,7 @@ export function Resume() {
                     iconPosition="left"
                     cursorLabel="DOWNLOAD"
                   >
-                    Download resume
+                    Download résumé
                   </Button>
                   <Button href={site.resume.path} variant="secondary" icon={ExternalLink} cursorLabel="OPEN">
                     Open in new tab
@@ -86,7 +87,7 @@ export function Resume() {
                 devHint={`Add your PDF at public${site.resume.path} (path is set in src/data/site.ts).`}
               />
             ) : (
-              <div className="h-72 animate-pulse border border-border bg-surface-2" aria-hidden />
+              <div className="h-72 border border-border bg-surface-2" aria-hidden />
             )}
           </div>
         </div>

@@ -1,7 +1,11 @@
 # Tyrone B. Fontanilla — Portfolio
 
 React + Vite + TypeScript + Tailwind CSS v4, with **GSAP** (ScrollTrigger, SplitText), **Lenis** smooth scrolling,
-a raw WebGL hero, and Framer Motion for dialogs. A static site: all content lives in `src/data/`.
+a Canvas 2D survey-grid hero, and Framer Motion for the case sheets. A static site: all content lives in `src/data/`.
+
+Design: warm archival paper (`#F4F2ED`, ink `#141413`, orange `#D9381E`) with a matte carbon alternate
+(`#0D0D0D`, bone `#EAE8E3`, `#E5484D`); Syne for display, Hanken Grotesk for text, JetBrains Mono for metadata,
+Instrument Serif for pull quotes; twelve-column Swiss grid, hairline rules, no shadows or gradients.
 
 ## Run it
 
@@ -58,10 +62,10 @@ A hidden honeypot field drops basic bot submissions.
   adds a graph from a third-party image service (ghchart.rshah.org); it is off by default.
 - Social/Open Graph image: `public/og-image.svg`. Many platforms need a PNG, so export a 1200×630 `og-image.png`
   and update the two `og:image`/`twitter:image` tags in `index.html`. Add `og:url` once you have a domain.
-- Theme: obsidian (dark) by default with an alabaster (light) toggle saved in `localStorage`. Colors, fluid type,
+- Theme: paper by default with a carbon toggle saved in `localStorage`. Colors, fluid type,
   spacing, and easings are CSS variables at the top of `src/styles/index.css`.
 - `prefers-reduced-motion`: no preloader, no smooth scroll, no cursor, static hero. Touch devices keep smooth
-  scroll-driven reveals but skip the custom cursor, magnetic pull, and hover previews.
+  scroll-driven reveals but skip the custom cursor and hover previews; the certificate reel becomes a native swipe row.
 - Cursor labels: add `data-cursor="LABEL"` to any link or button to show a label in the custom cursor.
 
 ## Structure
@@ -69,8 +73,8 @@ A hidden honeypot field drops basic bot submissions.
 ```
 src/
   lib/          GSAP setup, Lenis smooth-scroll provider, scroll lock, preloader state, device checks
-  components/   Preloader, Cursor, Magnetic, SwapText, RevealText (SplitText masks), KineticMarquee,
-                FollowPreview (spring-chased hover card), HeroCanvas (WebGL), Nav, Footer, Modal, ...
+  components/   Preloader, Cursor, RevealText (SplitText masks), FollowPreview (lagging hover frame),
+                HeroField (canvas grid), ScrollIndicator, Nav, Footer, Modal (case sheet), ...
   sections/     Hero, Projects ("Selected works"), About, Skills ("Stack"), Certificates, Journey, ...
   data/         all editable content
   hooks/        theme, toast, scroll-spy, focus trap, magnetic, batch reveal, local time, resume check

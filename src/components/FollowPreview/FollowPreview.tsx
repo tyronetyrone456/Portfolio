@@ -16,8 +16,8 @@ interface FollowPreviewProps {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /**
- * Preview card that chases the cursor on a damped spring. Horizontal velocity tilts and
- * skews it so it feels like a hanging print. Slides swap with a clip-path wipe while the
+ * Preview card that chases the cursor on a damped spring. Horizontal velocity tilts it a few
+ * degrees so it feels like a print on a string. Slides swap with a clip-path wipe while the
  * media inside settles from scale 1.25. Transform/opacity/clip-path only.
  */
 export function FollowPreview({ slides, active, width, aspect }: FollowPreviewProps) {
@@ -50,14 +50,12 @@ export function FollowPreview({ slides, active, width, aspect }: FollowPreviewPr
     const tick = (_time: number, deltaMs: number) => {
       if (state.current.active === null && el.style.opacity === '0') return
       const step = Math.min(deltaMs, 50) / 16.67
-      pos.vx = (pos.vx + (target.x - pos.x) * 0.085 * step) * Math.pow(0.8, step)
-      pos.vy = (pos.vy + (target.y - pos.y) * 0.085 * step) * Math.pow(0.8, step)
+      pos.vx = (pos.vx + (target.x - pos.x) * 0.07 * step) * Math.pow(0.82, step)
+      pos.vy = (pos.vy + (target.y - pos.y) * 0.07 * step) * Math.pow(0.82, step)
       pos.x += pos.vx * step
       pos.y += pos.vy * step
-      const tilt = clamp(pos.vx * 0.5, -14, 14)
-      const skew = clamp(pos.vx * -0.28, -9, 9)
-      const stretch = 1 + clamp(Math.abs(pos.vx) * 0.004, 0, 0.08)
-      el.style.transform = `translate3d(${pos.x - width / 2 + width * 0.12}px, ${pos.y - height / 2}px, 0) rotate(${tilt}deg) skewX(${skew}deg) scaleX(${stretch})`
+      const tilt = clamp(pos.vx * 0.2, -5, 5)
+      el.style.transform = `translate3d(${pos.x - width / 2 + width * 0.12}px, ${pos.y - height / 2}px, 0) rotate(${tilt}deg)`
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })

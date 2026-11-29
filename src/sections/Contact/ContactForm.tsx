@@ -16,7 +16,7 @@ type Status =
 const empty: ContactValues = { name: '', email: '', subject: '', message: '' }
 
 const inputClass =
-  'w-full border-0 border-b bg-transparent px-0 py-3 text-[length:var(--fs-lead)] text-fg transition-colors placeholder:text-subtle hover:border-fg focus:border-accent focus:outline-none'
+  'w-full rounded-none border-0 border-b bg-transparent px-0 py-3 text-[length:var(--fs-lead)] text-fg transition-colors placeholder:text-subtle hover:border-fg focus:border-accent focus:outline-none'
 
 interface FieldProps {
   id: keyof ContactValues

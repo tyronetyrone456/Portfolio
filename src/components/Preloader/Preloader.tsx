@@ -6,9 +6,9 @@ import { lockScroll } from '@/lib/scroll'
 import { site } from '@/data/site'
 
 const FONTS = [
-  '800 1em "Bricolage Grotesque Variable"',
-  '400 1em "Geist Variable"',
-  '400 1em "Geist Mono Variable"',
+  '800 1em "Syne Variable"',
+  '400 1em "Hanken Grotesk Variable"',
+  '400 1em "JetBrains Mono Variable"',
   'italic 400 1em "Instrument Serif"',
 ]
 
@@ -20,8 +20,8 @@ function fontsReady(ms: number): Promise<void> {
 }
 
 /**
- * Percentage counter that ends in a curtain wipe. The hero choreography is released
- * (markIntroDone) halfway through the wipe so the two moves overlap.
+ * A plain counter on bare paper, then a clip-path curtain lifts to reveal the hero.
+ * The hero choreography is released halfway through the wipe so the two moves overlap.
  */
 export function Preloader() {
   const reduced = useReducedMotion()
@@ -46,11 +46,11 @@ export function Preloader() {
 
     const ctx = gsap.context(() => {
       gsap.set(barEl, { scaleX: 0, transformOrigin: '0% 50%' })
-      gsap.from('[data-pre-in]', { opacity: 0, y: 16, duration: 0.9, ease: 'expo.out', stagger: 0.08, delay: 0.1 })
+      gsap.from('[data-pre-in]', { opacity: 0, y: 14, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.1 })
 
       const progress = gsap.to(counter, {
         value: 100,
-        duration: 1.9,
+        duration: 2,
         ease: 'power2.inOut',
         onUpdate: () => {
           countEl.textContent = String(Math.round(counter.value)).padStart(3, '0')
@@ -67,10 +67,9 @@ export function Preloader() {
               setGone(true)
             },
           })
-          .to(countEl, { yPercent: -30, opacity: 0, duration: 0.5, ease: 'power3.in' })
-          .to('[data-pre-in]', { opacity: 0, duration: 0.3 }, '<')
-          .to(rootEl, { clipPath: 'inset(0 0 100% 0)', duration: 1.15, ease: 'expo.inOut' }, '>-0.05')
-          .call(markIntroDone, [], '<+0.5')
+          .to([countEl, '[data-pre-in]'], { opacity: 0, duration: 0.4, ease: 'power2.in' })
+          .to(rootEl, { clipPath: 'inset(0 0 100% 0)', duration: 1.3, ease: 'expo.inOut' }, '>-0.05')
+          .call(markIntroDone, [], '<+0.55')
       })
     }, rootEl)
 
@@ -88,33 +87,29 @@ export function Preloader() {
       ref={root}
       role="status"
       aria-label="Loading portfolio"
-      className="fixed inset-0 z-[300] flex flex-col justify-between bg-bg px-[var(--gutter)] py-6 text-fg"
+      className="fixed inset-0 z-[300] flex flex-col justify-between bg-bg px-[var(--gutter)] pt-6 pb-[var(--gutter)] text-fg"
       style={{ clipPath: 'inset(0 0 0% 0)' }}
     >
-      <div className="meta flex items-start justify-between" data-pre-in>
+      <div className="meta grid grid-cols-3" data-pre-in>
         <span>
-          <strong>{site.name}</strong>
+          <b>{site.name}</b>
         </span>
-        <span className="hidden sm:inline">Portfolio — Software &amp; Web</span>
-        <span>©{new Date().getFullYear()}</span>
+        <span className="hidden sm:block">Portfolio — Software &amp; Web</span>
+        <span className="text-right">Index / {new Date().getFullYear()}</span>
       </div>
 
       <div>
-        <div className="mb-4 flex items-end justify-between" data-pre-in>
-          <span className="meta">[ Loading ]</span>
-          <span className="meta hidden sm:inline">{site.title}</span>
-        </div>
-        <div className="overflow-hidden">
-          <span
-            className="display block text-[clamp(9rem,34vw,34rem)] tabular-nums leading-[0.78]"
-            aria-hidden
-          >
-            <span ref={count}>000</span>
-            <span className="serif text-accent">%</span>
-          </span>
-        </div>
-        <span className="mt-6 block h-px w-full bg-border-strong" aria-hidden>
-          <span ref={bar} className="block h-px w-full bg-accent" />
+        <p className="meta mb-3" data-pre-in>
+          Loading
+        </p>
+        <span
+          className="display block text-[clamp(8rem,32vw,30rem)] leading-[0.74] tabular-nums"
+          aria-hidden
+        >
+          <span ref={count}>000</span>
+        </span>
+        <span className="mt-5 block h-px w-full bg-border-strong" aria-hidden>
+          <span ref={bar} className="block h-px w-full bg-fg" />
         </span>
       </div>
     </div>

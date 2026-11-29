@@ -1,10 +1,6 @@
 import { useRef } from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { GithubIcon } from '@/components/Icons/BrandIcons'
-import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
 import { SectionHead } from '@/components/SectionHead/SectionHead'
-import { SwapText } from '@/components/SwapText/SwapText'
 import { Tag } from '@/components/Tag/Tag'
 import { repositories } from '@/data/repositories'
 import { site } from '@/data/site'
@@ -39,28 +35,21 @@ export function GitHub() {
 
         <div ref={root}>
           {profileUrl && (
-            <div data-reveal-item className="border-y border-border">
+            <div data-reveal-item className="border-y border-border-strong">
               <a
                 href={profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="VISIT"
-                className="group flex items-center justify-between gap-6 py-8 md:py-12"
+                className="index-row grid-12 items-baseline gap-y-2 py-6 md:py-10"
               >
-                <span className="flex min-w-0 items-center gap-5">
-                  <GithubIcon className="hidden size-10 shrink-0 sm:block" />
-                  <span className="min-w-0">
-                    <span className="meta block">GitHub profile</span>
-                    <span className="block truncate font-display text-[clamp(2rem,6.4vw,7rem)] leading-none font-semibold tracking-[-0.05em] transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] group-hover:translate-x-[1.4vw]">
-                      @{username}
-                    </span>
-                  </span>
+                <span className="meta col-span-12 md:col-span-2">GitHub profile</span>
+                <span className="col-span-10 block truncate font-display text-[clamp(2rem,6.6vw,7rem)] leading-[0.9] font-extrabold tracking-[-0.05em] md:col-span-9">
+                  @{username}
                 </span>
-                <Magnetic strength={0.4}>
-                  <span className="grid size-16 shrink-0 place-items-center rounded-full border border-border-strong transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-ink md:size-24">
-                    <ArrowUpRight className="size-7 md:size-9" aria-hidden />
-                  </span>
-                </Magnetic>
+                <span aria-hidden className="meta col-span-2 text-right text-inherit md:col-span-1">
+                  ↗
+                </span>
               </a>
             </div>
           )}
@@ -77,15 +66,15 @@ export function GitHub() {
           )}
 
           {published.length > 0 && (
-            <ul className="mt-10 border-b border-border">
+            <ul className="mt-12 border-b border-border-strong">
               {published.map((repo) => (
-                <li key={repo.id} data-reveal-item className="grid gap-3 border-t border-border py-6 md:grid-cols-12">
-                  <h3 className="flex items-center gap-3 font-mono text-lg font-medium tracking-normal md:col-span-4">
+                <li key={repo.id} data-reveal-item className="grid-12 gap-y-3 border-t border-border py-6">
+                  <h3 className="col-span-12 flex items-center gap-3 font-mono text-lg font-medium tracking-normal md:col-span-4">
                     {repo.name}
                     {isSample(repo) && <SampleBadge />}
                   </h3>
-                  <p className="text-muted md:col-span-4">{repo.description}</p>
-                  <ul className="flex flex-wrap gap-2 md:col-span-3">
+                  <p className="col-span-12 text-muted md:col-span-4">{repo.description}</p>
+                  <ul className="col-span-12 flex flex-wrap gap-2 md:col-span-3">
                     {repo.tags.map((tag) => (
                       <li key={tag}>
                         <Tag>{tag}</Tag>
@@ -98,9 +87,9 @@ export function GitHub() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${repo.name} repository on GitHub`}
-                      className="meta text-fg md:col-span-1 md:text-right"
+                      className="link link-arrow meta col-span-12 text-fg md:col-span-1 md:text-right"
                     >
-                      <SwapText>Repo ↗</SwapText>
+                      Repo <span className="arrow">↗</span>
                     </a>
                   )}
                 </li>

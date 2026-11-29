@@ -1,73 +1,103 @@
-import { ExternalLink } from 'lucide-react'
-import { Button } from '@/components/Button/Button'
 import { Cover } from '@/components/Cover/Cover'
-import { GithubIcon } from '@/components/Icons/BrandIcons'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
-import { Tag } from '@/components/Tag/Tag'
 import type { Project } from '@/types'
-import { isSample } from '@/utils'
+import { isExternalUrl, isSample } from '@/utils'
 
+function titleParts(project: Project): { main: string; sub?: string } {
+  const [main, ...rest] = project.title.split(': ')
+  return { main, sub: rest.length ? rest.join(': ') : undefined }
+}
+
+/** Magazine-style case view: oversized title, a narrow column of particulars, a wide plate, then the story. */
 export function ProjectDetails({ project, index }: { project: Project; index: string }) {
-  const hasLinks = Boolean(project.repoUrl || project.demoUrl)
+  const { main, sub } = titleParts(project)
+  const links = [
+    project.repoUrl && { label: 'Source code', href: project.repoUrl },
+    project.demoUrl && { label: 'Live demo', href: project.demoUrl },
+  ].filter((l): l is { label: string; href: string } => Boolean(l))
 
   return (
-    <div className="space-y-10">
-      <div className="aspect-video overflow-hidden border border-border">
-        {project.image ? (
-          <img src={project.image} alt={`Screenshot of ${project.title}`} className="size-full object-cover" />
-        ) : (
-          <Cover index={index} title={project.title.split(': ')[0]} category={project.category} />
-        )}
-      </div>
+    <article className="grid-12 gap-y-14">
+      <header className="col-span-12">
+        <p className="meta mb-6">
+          <b className="accent">{index}</b> — {project.category} {isSample(project) && <SampleBadge />}
+        </p>
+        <h3 className="display text-[length:var(--fs-display)] leading-[0.88]">{main}</h3>
+        {sub && <p className="serif mt-5 max-w-3xl text-[clamp(1.6rem,2.8vw,2.8rem)] leading-[1.02]">{sub}</p>}
+      </header>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="meta">{project.category}</span>
-        {isSample(project) && <SampleBadge />}
-      </div>
+      <aside className="col-span-12 md:col-span-3">
+        <dl className="border-b border-border">
+          <div className="border-t border-border py-3">
+            <dt className="meta mb-1">Discipline</dt>
+            <dd>{project.category}</dd>
+          </div>
+          <div className="border-t border-border py-3">
+            <dt className="meta mb-2">Stack</dt>
+            <dd>
+              <ul className="space-y-0.5 text-[0.95rem]">
+                {project.stack.map((tech) => (
+                  <li key={tech}>{tech}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="border-t border-border py-3">
+            <dt className="meta mb-2">Links</dt>
+            <dd>
+              {links.length > 0 ? (
+                <ul className="space-y-1">
+                  {links.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        {...(isExternalUrl(link.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        data-cursor="OPEN"
+                        className="link link-arrow font-display text-lg font-bold tracking-[-0.02em]"
+                      >
+                        {link.label} <span className="arrow">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-muted">Links will be added when available.</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </aside>
 
-      <p className="max-w-2xl text-[length:var(--fs-lead)] leading-snug text-muted">{project.description}</p>
-
-      <div className="grid gap-10 md:grid-cols-2">
-        <div>
-          <h4 className="meta mb-4">// Key features</h4>
-          <ul className="divide-y divide-border border-y border-border">
-            {project.features.map((feature, i) => (
-              <li key={feature} className="flex gap-4 py-3 text-sm">
-                <span className="meta pt-0.5">{String(i + 1).padStart(2, '0')}</span>
-                {feature}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="meta mb-4">// Stack</h4>
-          <ul className="flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <li key={tech}>
-                <Tag>{tech}</Tag>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {hasLinks ? (
-        <div className="flex flex-wrap gap-3 border-t border-border pt-8">
-          {project.repoUrl && (
-            <Button href={project.repoUrl} icon={GithubIcon} iconPosition="left" cursorLabel="CODE">
-              View source
-            </Button>
+      <figure className="col-span-12 md:col-span-9">
+        <div className="aspect-[16/10] overflow-hidden border border-border-strong">
+          {project.image ? (
+            <img src={project.image} alt={`Screenshot of ${project.title}`} className="size-full object-cover object-top" />
+          ) : (
+            <Cover index={index} title={main} category={project.category} />
           )}
-          {project.demoUrl && (
-            <Button href={project.demoUrl} variant="secondary" icon={ExternalLink} cursorLabel="LIVE">
-              Live demo
-            </Button>
-          )}
         </div>
-      ) : (
-        <p className="meta border-t border-border pt-8">Repository and demo links will be added when available.</p>
-      )}
-    </div>
+        <figcaption className="meta mt-3 flex justify-between">
+          <span>Fig. {index}</span>
+          <span>{project.image ? 'Screenshot' : 'Plate'}</span>
+        </figcaption>
+      </figure>
+
+      <div className="col-span-12 md:col-span-5 md:col-start-4">
+        <p className="meta mb-4">The brief</p>
+        <p className="text-[length:var(--fs-lead)] leading-snug">{project.description}</p>
+      </div>
+
+      <div className="col-span-12 md:col-span-4 md:col-start-9">
+        <p className="meta mb-4">Features</p>
+        <ol className="border-b border-border">
+          {project.features.map((feature, i) => (
+            <li key={feature} className="grid grid-cols-[2.2rem_1fr] border-t border-border py-3 text-[0.95rem]">
+              <span className="meta pt-0.5">{String(i + 1).padStart(2, '0')}</span>
+              {feature}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </article>
   )
 }

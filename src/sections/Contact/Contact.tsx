@@ -1,9 +1,6 @@
 import { useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy } from 'lucide-react'
-import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { RevealText } from '@/components/RevealText/RevealText'
 import { SectionHead } from '@/components/SectionHead/SectionHead'
-import { SwapText } from '@/components/SwapText/SwapText'
 import { site } from '@/data/site'
 import { socialLinks } from '@/data/socialLinks'
 import { useBatchReveal } from '@/hooks/useBatchReveal'
@@ -51,32 +48,32 @@ export function Contact() {
         />
 
         {email && (
-          <div className="mb-[clamp(3rem,6vw,6rem)] flex flex-wrap items-center justify-between gap-6 border-y border-border py-8 md:py-12">
-            <a
-              href={`mailto:${email}`}
-              data-cursor="SAY HI"
-              className="group min-w-0 font-display text-[clamp(1.5rem,5.2vw,5.5rem)] leading-none font-semibold tracking-[-0.045em] break-all"
-            >
-              <RevealText as="span" className="block" type="chars" stagger={0.015} duration={1}>
-                {email}
-              </RevealText>
-            </a>
-            <Magnetic strength={0.4}>
+          <div className="mb-[clamp(3.5rem,7vw,7rem)] border-y border-border-strong py-8 md:py-12">
+            <div className="grid-12 items-end gap-y-4">
+              <a
+                href={`mailto:${email}`}
+                data-cursor="WRITE"
+                className="col-span-12 min-w-0 font-display text-[clamp(1.35rem,6vw,6.4rem)] leading-[0.95] font-extrabold tracking-[-0.05em] break-all transition-colors duration-500 hover:text-accent md:col-span-10 md:break-normal"
+              >
+                <RevealText as="span" className="block" duration={1.4}>
+                  {email}
+                </RevealText>
+              </a>
               <button
                 type="button"
                 onClick={copyEmail}
                 aria-label="Copy email address"
                 data-cursor={copied ? 'COPIED' : 'COPY'}
-                className="grid size-20 place-items-center rounded-full border border-border-strong transition-colors hover:border-accent hover:bg-accent hover:text-ink md:size-28"
+                className="meta col-span-12 justify-self-start text-fg transition-colors hover:text-accent md:col-span-2 md:justify-self-end"
               >
-                {copied ? <Check className="size-6" aria-hidden /> : <Copy className="size-6" aria-hidden />}
+                {copied ? 'Copied ✓' : 'Copy address ⧉'}
               </button>
-            </Magnetic>
+            </div>
           </div>
         )}
 
-        <div ref={root} className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-          <ul data-reveal-item className="self-start border-b border-border">
+        <div ref={root} className="grid-12 gap-y-14">
+          <ul data-reveal-item className="col-span-12 self-start border-b border-border-strong lg:col-span-4">
             {[...core, ...extras].map((link) => {
               const label = link.kind === 'email' ? 'Email' : link.label
               const value = link.kind === 'email' ? email : link.url.replace(/^https?:\/\/(www\.)?/, '')
@@ -87,23 +84,20 @@ export function Contact() {
                       href={link.url}
                       {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       data-cursor="OPEN"
-                      className="group flex items-center justify-between gap-4 py-5"
+                      className="index-row group block py-4"
                     >
-                      <span className="min-w-0">
-                        <span className="meta block">{label}</span>
-                        <span className="mt-1 block truncate text-[length:var(--fs-lead)]">
-                          <SwapText>{value}</SwapText>
+                      <span className="meta flex justify-between">
+                        {label}
+                        <span aria-hidden className="text-inherit">
+                          ↗
                         </span>
                       </span>
-                      <ArrowUpRight
-                        className="size-5 shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)] group-hover:rotate-45 group-hover:text-accent"
-                        aria-hidden
-                      />
+                      <span className="mt-1 block break-all font-display text-[1.1rem] font-bold tracking-[-0.02em]">{value}</span>
                     </a>
                   ) : (
-                    <div className="py-5">
+                    <div className="py-4">
                       <span className="meta block">{label}</span>
-                      <span className="mt-1 block text-subtle italic">Coming soon</span>
+                      <span className="mt-1 block text-subtle">Coming soon</span>
                     </div>
                   )}
                 </li>
@@ -111,7 +105,7 @@ export function Contact() {
             })}
           </ul>
 
-          <div data-reveal-item>
+          <div data-reveal-item className="col-span-12 lg:col-span-7 lg:col-start-6">
             <ContactForm />
           </div>
         </div>

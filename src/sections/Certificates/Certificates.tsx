@@ -1,27 +1,27 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { Award, ArrowUpRight, ChevronDown, SearchX } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Award, SearchX } from 'lucide-react'
 import { Button } from '@/components/Button/Button'
 import { Cover } from '@/components/Cover/Cover'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { FilterChips } from '@/components/FilterChips/FilterChips'
-import { FollowPreview } from '@/components/FollowPreview/FollowPreview'
 import { Modal } from '@/components/Modal/Modal'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
 import { SectionHead } from '@/components/SectionHead/SectionHead'
 import { certificates } from '@/data/certificates'
-import { useBatchReveal } from '@/hooks/useBatchReveal'
+import { gsap } from '@/lib/gsap'
+import { useFinePointer, useReducedMotion } from '@/lib/env'
 import { CERTIFICATE_CATEGORIES } from '@/types'
 import type { Certificate } from '@/types'
-import { cn, formatMonthYear, isSample, selectPublished } from '@/utils'
+import { formatMonthYear, isSample, selectPublished } from '@/utils'
 import { CertificateControls } from './CertificateControls'
 import type { SortKey } from './CertificateControls'
 import { CertificateDetails } from './CertificateDetails'
 
 const ALL = 'All'
-const PAGE_SIZE = 9
 const published = selectPublished(certificates)
 const categories = CERTIFICATE_CATEGORIES.filter((c) => published.some((cert) => cert.category === c))
 const pad = (n: number) => String(n).padStart(2, '0')
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 function sortCertificates(items: Certificate[], sort: SortKey): Certificate[] {
   const copy = [...items]
@@ -30,15 +30,81 @@ function sortCertificates(items: Certificate[], sort: SortKey): Certificate[] {
   return copy.sort((a, b) => (sort === 'newest' ? time(b) - time(a) : time(a) - time(b)))
 }
 
+interface CardProps {
+  certificate: Certificate
+  index: number
+  total: number
+  onOpen: (certificate: Certificate) => void
+}
+
+function Card({ certificate, index, total, onOpen }: CardProps) {
+  return (
+    <button
+      type="button"
+      data-cert-card
+      onClick={() => onOpen(certificate)}
+      data-cursor="OPEN"
+      aria-label={`View details for ${certificate.title}`}
+      className={`group block w-[78vw] shrink-0 snap-start text-left sm:w-[46vw] lg:w-[clamp(300px,27vw,500px)] ${
+        index % 2 === 1 ? 'lg:mt-[9vh]' : ''
+      }`}
+    >
+      <span className="meta mb-3 flex justify-between">
+        <span>
+          <b className="accent">{pad(index + 1)}</b> / {pad(total)}
+        </span>
+        <span>{formatMonthYear(certificate.completedOn)}</span>
+      </span>
+      <span className="relative block aspect-[4/3] overflow-hidden border border-border-strong bg-surface-2">
+        {certificate.image ? (
+          <img
+            data-cert-media
+            src={certificate.image}
+            alt={`Certificate: ${certificate.title}`}
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          <span data-cert-media className="block size-full">
+            <Cover index={pad(index + 1)} title={certificate.title} category={certificate.platform} />
+          </span>
+        )}
+      </span>
+      <span className="mt-4 flex items-start gap-2">
+        <span className="block font-display text-[clamp(1.25rem,1.7vw,1.7rem)] leading-[0.98] font-extrabold tracking-[-0.035em] transition-colors duration-500 group-hover:text-accent">
+          {certificate.title}
+        </span>
+        {isSample(certificate) && <SampleBadge />}
+      </span>
+      <span className="meta mt-2 block">
+        {certificate.issuer} · {certificate.platform}
+      </span>
+    </button>
+  )
+}
+
 export function Certificates() {
-  const list = useRef<HTMLUListElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const indexRef = useRef<HTMLElement>(null)
+  const barRef = useRef<HTMLSpanElement>(null)
+  const fine = useFinePointer()
+  const reduced = useReducedMotion()
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  const pinned = wide && fine && !reduced
+
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>(ALL)
   const [sort, setSort] = useState<SortKey>('newest')
-  const [limit, setLimit] = useState(PAGE_SIZE)
-  const [hovered, setHovered] = useState<number | null>(null)
   const [selected, setSelected] = useState<Certificate | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => setWide(mql.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -53,38 +119,84 @@ export function Certificates() {
     return sortCertificates(matches, sort)
   }, [query, category, sort])
 
-  const shown = results.slice(0, limit)
-  const remaining = results.length - shown.length
+  // Pinned horizontal reel: vertical scroll drives the track sideways. Velocity adds a slight skew,
+  // each photograph settles from scale 1.15 to 1 as its card enters, and a mono counter tracks progress.
+  useEffect(() => {
+    const pinEl = pinRef.current
+    const trackEl = trackRef.current
+    if (!pinned || !pinEl || !trackEl || results.length === 0) return
 
-  const slides = useMemo(
-    () =>
-      shown.map((cert, i) =>
-        cert.image ? (
-          <img src={cert.image} alt="" className="size-full object-cover" />
-        ) : (
-          <Cover index={pad(i + 1)} title={cert.title} category={cert.platform} />
-        ),
-      ),
-    [shown],
-  )
+    const ctx = gsap.context(() => {
+      const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth)
+      const skew = gsap.quickTo(trackEl, 'skewX', { duration: 0.7, ease: 'power3.out' })
+      const total = results.length
+      // Velocity is only reported while scrolling, so settle the skew back to zero when it stops.
+      let settle: gsap.core.Tween | undefined
 
-  useBatchReveal(list, [shown.length, category, query, sort])
+      const tween = gsap.to(trackEl, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pinEl,
+          pin: true,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const n = Math.min(total, Math.floor(self.progress * total) + 1)
+            if (indexRef.current) indexRef.current.textContent = pad(n)
+            if (barRef.current) barRef.current.style.transform = `scaleX(${self.progress})`
+            skew(clamp(self.getVelocity() / -420, -5, 5))
+            settle?.kill()
+            settle = gsap.delayedCall(0.12, () => skew(0))
+          },
+          onLeave: () => skew(0),
+          onLeaveBack: () => skew(0),
+        },
+      })
 
-  const resetLimit = () => setLimit(PAGE_SIZE)
+      gsap.utils.toArray<HTMLElement>('[data-cert-card]', trackEl).forEach((card) => {
+        const media = card.querySelector('[data-cert-media]')
+        if (!media) return
+        gsap.fromTo(
+          media,
+          { scale: 1.15 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: tween,
+              start: 'left 98%',
+              end: 'left 38%',
+              scrub: true,
+            },
+          },
+        )
+      })
+    }, pinEl)
+
+    return () => {
+      ctx.revert()
+      gsap.set(trackEl, { clearProps: 'transform' })
+    }
+  }, [pinned, results])
+
   const clearFilters = () => {
     setQuery('')
     setCategory(ALL)
-    resetLimit()
   }
-
   const openCertificate = useCallback((certificate: Certificate) => {
     setSelected(certificate)
     setModalOpen(true)
   }, [])
   const closeModal = useCallback(() => setModalOpen(false), [])
+  const selectedIndex = selected ? results.indexOf(selected) + 1 : 0
 
   return (
-    <section id="certificates" aria-labelledby="certificates-title" className="section">
+    <section id="certificates" aria-labelledby="certificates-title" className="section pb-0">
       <div className="wrap">
         <SectionHead
           id="certificates"
@@ -96,7 +208,7 @@ export function Certificates() {
             </>
           }
           description="Courses, professional certificates, and guided projects I've completed, each with a link to verify it."
-          aside={`(${pad(published.length)})`}
+          aside={`${pad(published.length)} entries`}
         />
 
         {published.length === 0 ? (
@@ -107,105 +219,81 @@ export function Certificates() {
             devHint="Add a real entry with confirmed: true to src/data/certificates.ts."
           />
         ) : (
-          <>
-            <div className="mb-10 space-y-8">
-              <CertificateControls
-                query={query}
-                onQueryChange={(value) => {
-                  setQuery(value)
-                  resetLimit()
-                }}
-                sort={sort}
-                onSortChange={(value) => {
-                  setSort(value)
-                  resetLimit()
-                }}
+          <div className="mb-10 space-y-8">
+            <CertificateControls query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />
+            {categories.length > 1 && (
+              <FilterChips
+                label="Filter certificates by category"
+                groupId="certificates"
+                options={[ALL, ...categories]}
+                value={category}
+                onChange={setCategory}
               />
-              {categories.length > 1 && (
-                <FilterChips
-                  label="Filter certificates by category"
-                  groupId="certificates"
-                  options={[ALL, ...categories]}
-                  value={category}
-                  onChange={(value) => {
-                    setCategory(value)
-                    resetLimit()
-                  }}
-                />
-              )}
-              <p className="meta" aria-live="polite">
-                Showing {shown.length} of {results.length} certificate{results.length === 1 ? '' : 's'}
-              </p>
-            </div>
-
-            {results.length === 0 ? (
-              <EmptyState
-                icon={SearchX}
-                title="No certificates match"
-                description="Try a different search term or category."
-                action={
-                  <Button variant="secondary" onClick={clearFilters}>
-                    Clear filters
-                  </Button>
-                }
-              />
-            ) : (
-              <ul ref={list} onPointerLeave={() => setHovered(null)} className="border-b border-border">
-                {shown.map((certificate, i) => (
-                  <li key={certificate.id} data-reveal-item className="border-t border-border">
-                    <button
-                      type="button"
-                      onClick={() => openCertificate(certificate)}
-                      onPointerEnter={() => setHovered(i)}
-                      onFocus={() => setHovered(i)}
-                      onBlur={() => setHovered(null)}
-                      data-cursor="OPEN"
-                      aria-label={`View details for ${certificate.title}`}
-                      className={cn(
-                        'group grid w-full grid-cols-[2.6rem_1fr_auto] items-center gap-x-4 gap-y-2 py-6 text-left transition-opacity duration-500 md:grid-cols-[4.5rem_minmax(0,1fr)_12rem_7rem_2rem] md:py-7',
-                        hovered !== null && hovered !== i ? 'opacity-30' : 'opacity-100',
-                      )}
-                    >
-                      <span className="meta">{pad(i + 1)}</span>
-                      <span className="block min-w-0 transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] group-hover:translate-x-3">
-                        <span className="flex items-center gap-3">
-                          <span className="block font-display text-[clamp(1.25rem,2.3vw,2.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
-                            {certificate.title}
-                          </span>
-                          {isSample(certificate) && <SampleBadge />}
-                        </span>
-                        <span className="meta mt-2 block">
-                          {certificate.issuer} · {certificate.platform}
-                        </span>
-                      </span>
-                      <span className="meta hidden md:block">{certificate.category}</span>
-                      <span className="meta hidden md:block">{formatMonthYear(certificate.completedOn)}</span>
-                      <ArrowUpRight
-                        className="size-5 justify-self-end transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)] group-hover:rotate-45 group-hover:text-accent"
-                        aria-hidden
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
             )}
-
-            <FollowPreview slides={slides} active={hovered} width={440} aspect={4 / 3} />
-
-            {remaining > 0 && (
-              <div className="mt-12 flex justify-center">
-                <Button variant="secondary" icon={ChevronDown} onClick={() => setLimit((l) => l + PAGE_SIZE)}>
-                  {`Load more (${remaining})`}
-                </Button>
-              </div>
-            )}
-
-            <Modal open={modalOpen} onClose={closeModal} title={selected?.title ?? 'Certificate details'}>
-              {selected && <CertificateDetails certificate={selected} />}
-            </Modal>
-          </>
+            <p className="meta" aria-live="polite">
+              Showing {results.length} of {published.length} certificate{published.length === 1 ? '' : 's'}
+              {pinned && results.length > 1 ? ' — scroll to move through the reel' : ''}
+            </p>
+          </div>
         )}
       </div>
+
+      {published.length > 0 &&
+        (results.length === 0 ? (
+          <div className="wrap pb-[var(--section-y)]">
+            <EmptyState
+              icon={SearchX}
+              title="No certificates match"
+              description="Try a different search term or category."
+              action={
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <div
+            ref={pinRef}
+            className={pinned ? 'relative flex h-svh flex-col justify-center overflow-hidden border-y border-border' : 'pb-[var(--section-y)]'}
+          >
+            {pinned && (
+              <div className="wrap meta mb-8 flex items-center justify-between gap-6">
+                <span>Reel</span>
+                <span className="flex items-center gap-4">
+                  <b>
+                    <b ref={indexRef}>01</b> / {pad(results.length)}
+                  </b>
+                  <span className="relative block h-px w-24 bg-border-strong">
+                    <span ref={barRef} className="absolute inset-0 origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
+                  </span>
+                </span>
+              </div>
+            )}
+            <div
+              ref={trackRef}
+              data-lenis-prevent-touch
+              className={
+                pinned
+                  ? 'flex w-max items-start gap-[3vw] pr-[var(--gutter)] pl-[var(--gutter)] will-change-transform'
+                  : 'flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-5 overflow-x-auto px-[var(--gutter)] pb-4'
+              }
+            >
+              {results.map((certificate, i) => (
+                <Card key={certificate.id} certificate={certificate} index={i} total={results.length} onOpen={openCertificate} />
+              ))}
+            </div>
+          </div>
+        ))}
+
+      <Modal
+        open={modalOpen}
+        onClose={closeModal}
+        title={selected?.title ?? 'Certificate details'}
+        eyebrow={`Certificate ${pad(selectedIndex)} / ${pad(results.length)}`}
+      >
+        {selected && <CertificateDetails certificate={selected} index={pad(selectedIndex)} />}
+      </Modal>
     </section>
   )
 }

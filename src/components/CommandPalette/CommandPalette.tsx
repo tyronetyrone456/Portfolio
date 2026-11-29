@@ -153,7 +153,7 @@ export function CommandPalette() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[260] flex items-start justify-center bg-bg/70 px-4 pt-[14vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[260] flex items-start justify-center bg-bg/90 px-4 pt-[14vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -183,7 +183,7 @@ export function CommandPalette() {
                 aria-label="Search commands"
                 className="h-14 w-full bg-transparent text-base text-fg outline-none placeholder:text-subtle"
               />
-              <kbd className="hidden rounded-md border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-subtle sm:block">
+              <kbd className="hidden border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-subtle sm:block">
                 Esc
               </kbd>
             </div>
@@ -209,7 +209,7 @@ export function CommandPalette() {
                       onMouseMove={() => setActive(index)}
                       onClick={() => runCommand(command)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                        'flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors',
                         isActive ? 'bg-surface-2 text-fg' : 'text-muted',
                       )}
                     >

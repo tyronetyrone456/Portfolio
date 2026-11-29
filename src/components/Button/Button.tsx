@@ -1,6 +1,4 @@
 import type { ComponentType, ReactNode } from 'react'
-import { Magnetic } from '@/components/Magnetic/Magnetic'
-import { SwapText } from '@/components/SwapText/SwapText'
 import { cn, isExternalUrl } from '@/utils'
 
 type Variant = 'primary' | 'secondary' | 'ghost'
@@ -19,24 +17,23 @@ interface ButtonProps {
   download?: string
   disabled?: boolean
   className?: string
-  /** Label shown by the custom cursor while hovering this button. */
+  /** Caption shown beside the custom cursor while hovering this button. */
   cursorLabel?: string
-  magnetic?: boolean
   'aria-label'?: string
 }
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full font-mono text-[0.78rem] font-medium tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50'
+  'group inline-flex min-h-12 items-center justify-between gap-6 border font-mono text-[0.74rem] font-medium tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-500 [transition-timing-function:var(--ease-out-expo)] disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-ink hover:bg-fg hover:text-bg',
-  secondary: 'border border-border-strong text-fg hover:border-fg hover:bg-fg hover:text-bg',
-  ghost: 'text-muted hover:text-fg',
+  primary: 'border-fg bg-fg text-bg hover:border-accent hover:bg-accent hover:text-ink',
+  secondary: 'border-border-strong text-fg hover:border-fg hover:bg-fg hover:text-bg',
+  ghost: 'border-transparent text-fg underline decoration-border-strong underline-offset-4 hover:decoration-accent',
 }
 
 const sizes: Record<Size, string> = {
-  md: 'px-7',
-  sm: 'min-h-10 px-5',
+  md: 'px-5',
+  sm: 'min-h-10 px-4',
 }
 
 export function Button({
@@ -52,42 +49,38 @@ export function Button({
   disabled,
   className,
   cursorLabel,
-  magnetic = true,
   'aria-label': ariaLabel,
 }: ButtonProps) {
   const classes = cn(base, variants[variant], sizes[size], className)
-  const iconEl = Icon && <Icon className="size-4 shrink-0" />
+  const iconEl = Icon && (
+    <Icon className="size-4 shrink-0 transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)] group-hover:translate-x-0.5" />
+  )
   const content = (
     <>
       {iconPosition === 'left' && iconEl}
-      {typeof children === 'string' ? <SwapText>{children}</SwapText> : children}
+      <span>{children}</span>
       {iconPosition === 'right' && iconEl}
     </>
   )
 
-  const element = href ? (
-    <a
-      href={href}
-      className={classes}
-      aria-label={ariaLabel}
-      download={download}
-      data-cursor={cursorLabel}
-      {...(isExternalUrl(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-    >
-      {content}
-    </a>
-  ) : (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={classes}
-      aria-label={ariaLabel}
-      data-cursor={cursorLabel}
-    >
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={classes}
+        aria-label={ariaLabel}
+        download={download}
+        data-cursor={cursorLabel}
+        {...(isExternalUrl(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {content}
+      </a>
+    )
+  }
+
+  return (
+    <button type={type} onClick={onClick} disabled={disabled} className={classes} aria-label={ariaLabel} data-cursor={cursorLabel}>
       {content}
     </button>
   )
-
-  return magnetic ? <Magnetic strength={0.3}>{element}</Magnetic> : element
 }

@@ -5,8 +5,8 @@ interface CoverProps {
 }
 
 /**
- * Typographic cover for work that has no screenshot. Sized with container units, so it
- * scales to any frame (hover preview, inline card, dialog).
+ * Printed plate for work without a screenshot: bare stock, crop marks, one oversized
+ * numeral. Sized in container units so it scales to any frame.
  */
 export function Cover({ index, title, category }: CoverProps) {
   return (
@@ -14,26 +14,28 @@ export function Cover({ index, title, category }: CoverProps) {
       className="relative flex size-full flex-col justify-between overflow-hidden bg-surface-2 text-fg"
       style={{ containerType: 'inline-size', padding: '6cqw' }}
     >
-      <div className="dot-grid absolute inset-0 opacity-70" aria-hidden />
-      <div
-        className="absolute -right-[20%] -bottom-[30%] aspect-square w-[85%] rounded-full opacity-60"
-        style={{ background: 'radial-gradient(circle, var(--accent), transparent 65%)', filter: 'blur(2px)' }}
-        aria-hidden
-      />
-      <p className="meta relative" style={{ fontSize: 'max(0.6rem, 3.2cqw)' }}>
-        [{index}] — {category}
+      {/* Crop marks */}
+      {['left-[3cqw] top-[3cqw]', 'right-[3cqw] top-[3cqw]', 'left-[3cqw] bottom-[3cqw]', 'right-[3cqw] bottom-[3cqw]'].map((pos) => (
+        <span key={pos} aria-hidden className={`absolute size-[3cqw] ${pos}`}>
+          <span className="absolute top-1/2 left-0 h-px w-full bg-border-strong" />
+          <span className="absolute top-0 left-1/2 h-full w-px bg-border-strong" />
+        </span>
+      ))}
+
+      <p className="meta relative" style={{ fontSize: 'max(0.58rem, 3cqw)' }}>
+        <b>{index}</b> — {category}
       </p>
       <div className="relative">
         <span
-          className="display outline-text block"
-          style={{ fontSize: '46cqw', lineHeight: 0.8, letterSpacing: '-0.05em' }}
+          className="display block text-accent"
+          style={{ fontSize: '52cqw', lineHeight: 0.78, letterSpacing: '-0.06em' }}
           aria-hidden
         >
           {index}
         </span>
         <p
-          className="font-display mt-[3cqw] max-w-[85%] font-semibold tracking-tight"
-          style={{ fontSize: 'max(0.95rem, 6.2cqw)', lineHeight: 1.05 }}
+          className="mt-[4cqw] max-w-[90%] font-display font-extrabold tracking-tight"
+          style={{ fontSize: 'max(1rem, 7cqw)', lineHeight: 0.98 }}
         >
           {title}
         </p>

@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer/Footer'
 import { Grain } from '@/components/Grain/Grain'
 import { Nav } from '@/components/Nav/Nav'
 import { Preloader } from '@/components/Preloader/Preloader'
-import { ScrollProgress } from '@/components/ScrollProgress/ScrollProgress'
+import { ScrollIndicator } from '@/components/ScrollIndicator/ScrollIndicator'
 import { ThemeProvider } from '@/hooks/useTheme'
 import { ToastProvider } from '@/hooks/useToast'
 import { SmoothScroll } from '@/lib/scroll'
@@ -29,14 +29,14 @@ export default function App() {
           <SmoothScroll>
             <a
               href="#main"
-              className="sr-only z-[500] rounded-full bg-accent px-5 py-2.5 font-mono text-xs text-ink uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+              className="sr-only z-[500] bg-accent px-5 py-2.5 font-mono text-xs text-ink uppercase focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
             >
               Skip to content
             </a>
             <Preloader />
             <Cursor />
             <Grain />
-            <ScrollProgress />
+            <ScrollIndicator />
             <Nav />
             <CommandPalette />
             <main id="main">

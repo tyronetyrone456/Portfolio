@@ -6,42 +6,50 @@ interface SectionHeadProps {
   id: string
   /** Zero-padded section number, e.g. "01". */
   index: string
-  /** Mono label after the slashes, e.g. "Selected works". */
+  /** Mono label next to the number, e.g. "Selected works". */
   label: string
-  /** Large headline. May contain <em className="serif"> accents. */
+  /** Oversized headline. May contain <em className="serif"> accents. */
   title: ReactNode
   description?: string
-  /** Right-aligned metadata, e.g. a count. */
+  /** Right-aligned metadata, e.g. a count like "02 entries". */
   aside?: ReactNode
 }
 
-/** Editorial section opener: hairline, index + label row, then a masked kinetic headline. */
+/**
+ * Editorial opener on the twelve-column grid: hairline, index + label, a very large
+ * left-aligned headline, and the standfirst parked off to the right.
+ */
 export function SectionHead({ id, index, label, title, description, aside }: SectionHeadProps) {
   return (
-    <header className="mb-[clamp(3rem,7vw,7rem)]">
+    <header className="mb-[clamp(3.5rem,7vw,7rem)]">
       <div className="rule" />
-      <div className="meta flex items-baseline justify-between gap-6 py-4">
-        <span>
-          <strong>[{index}]</strong> // {label}
-        </span>
-        {aside && <span>{aside}</span>}
+      <div className="grid-12 pt-4">
+        <p className="meta col-span-8 md:col-span-3">
+          <b className="accent">({index})</b>&nbsp;&nbsp;{label}
+        </p>
+        {aside && <p className="meta col-span-4 text-right md:col-span-3 md:col-start-10">{aside}</p>}
       </div>
+
       <RevealText
         as="h2"
         id={`${id}-title`}
-        className="max-w-[16ch] text-[length:var(--fs-h2)] leading-[0.92] font-semibold tracking-[-0.045em]"
+        className="mt-[clamp(2.5rem,6vw,6rem)] max-w-[14ch] text-[length:var(--fs-display)] leading-[0.92] tracking-[-0.04em]"
         stagger={0.12}
+        duration={1.4}
       >
         {title}
       </RevealText>
+
       {description && (
-        <RevealText
-          as="p"
-          className="mt-8 max-w-xl text-[length:var(--fs-lead)] leading-snug text-muted"
-          delay={0.15}
-        >
-          {description}
-        </RevealText>
+        <div className="grid-12 mt-10">
+          <RevealText
+            as="p"
+            className="col-span-12 text-[length:var(--fs-lead)] leading-snug text-muted md:col-span-4 md:col-start-9"
+            delay={0.15}
+          >
+            {description}
+          </RevealText>
+        </div>
       )}
     </header>
   )

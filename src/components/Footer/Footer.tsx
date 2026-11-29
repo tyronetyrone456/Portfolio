@@ -1,7 +1,3 @@
-import { ArrowUp } from 'lucide-react'
-import { Magnetic } from '@/components/Magnetic/Magnetic'
-import { RevealText } from '@/components/RevealText/RevealText'
-import { SwapText } from '@/components/SwapText/SwapText'
 import { navItems } from '@/data/navigation'
 import { profile } from '@/data/profile'
 import { site } from '@/data/site'
@@ -13,23 +9,24 @@ import { isExternalUrl } from '@/utils'
 export function Footer() {
   const links = socialLinks.filter((link) => link.url)
   const time = useLocalTime('Asia/Manila')
+  const last = site.name.split(' ').pop() ?? ''
 
   return (
-    <footer className="relative overflow-hidden pb-8">
+    <footer className="relative overflow-hidden">
       <div className="wrap">
         <div className="rule" />
-        <div className="grid gap-10 py-10 md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-6">
-          <p className="max-w-xs text-muted">{site.headline}</p>
+        <div className="grid-12 gap-y-10 py-10">
+          <p className="col-span-12 max-w-xs text-muted md:col-span-4">{site.headline}</p>
 
-          <nav aria-label="Footer">
+          <nav aria-label="Footer" className="col-span-6 md:col-span-2 md:col-start-6">
             <p className="meta mb-4">Index</p>
-            <ul className="space-y-1.5">
+            <ul className="space-y-1">
               {navItems
                 .filter((item) => item.id !== 'home')
                 .map((item) => (
                   <li key={item.id}>
-                    <a href={`#${item.id}`} className="inline-block">
-                      <SwapText>{item.label}</SwapText>
+                    <a href={`#${item.id}`} className="link">
+                      {item.label}
                     </a>
                   </li>
                 ))}
@@ -37,17 +34,17 @@ export function Footer() {
           </nav>
 
           {links.length > 0 && (
-            <div>
+            <div className="col-span-6 md:col-span-2">
               <p className="meta mb-4">Elsewhere</p>
-              <ul className="space-y-1.5">
+              <ul className="space-y-1">
                 {links.map((link) => (
                   <li key={link.id}>
                     <a
                       href={link.url}
                       {...(isExternalUrl(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="inline-block"
+                      className="link link-arrow"
                     >
-                      <SwapText>{link.label}</SwapText>
+                      {link.label} <span className="arrow">↗</span>
                     </a>
                   </li>
                 ))}
@@ -55,36 +52,36 @@ export function Footer() {
             </div>
           )}
 
-          <Magnetic strength={0.3} className="self-start">
+          <div className="col-span-12 md:col-span-2 md:col-start-11 md:text-right">
+            <p className="meta mb-4">Local time</p>
+            <p className="meta">
+              <b>{time || '--:--:--'}</b> UTC+8
+            </p>
+            <p className="meta">{profile.facts.location}</p>
             <button
               type="button"
               onClick={() => scrollToTarget(0)}
               data-cursor="TOP"
-              className="inline-flex h-14 items-center gap-3 rounded-full border border-border-strong px-6 font-mono text-[0.72rem] tracking-[0.1em] uppercase transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+              className="link link-arrow meta mt-6 text-fg"
             >
-              <SwapText>Back to top</SwapText>
-              <ArrowUp className="size-4" aria-hidden />
+              Back to top <span className="arrow">↑</span>
             </button>
-          </Magnetic>
+          </div>
         </div>
       </div>
 
-      <RevealText
-        as="p"
-        className="display select-none whitespace-nowrap text-center text-[12.4vw] leading-[0.9] text-fg"
-        stagger={0.05}
-        type="chars"
-      >
-        {site.name}
-      </RevealText>
+      {/* The surname is cropped by the bottom edge on purpose. */}
+      <div aria-hidden className="select-none">
+        <p className="display wrap translate-y-[16%] text-[min(11.8vw,13rem)] leading-[0.74] tracking-[-0.06em] whitespace-nowrap">
+          {last}
+        </p>
+      </div>
 
-      <div className="wrap meta mt-6 flex flex-col gap-2 sm:flex-row sm:justify-between">
+      <div className="wrap meta relative flex flex-col gap-1 border-t border-border bg-bg py-4 sm:flex-row sm:justify-between">
         <span>
           © {new Date().getFullYear()} {site.name}
         </span>
-        <span>
-          {profile.facts.location ?? ''} {time && `— ${time} UTC+8`}
-        </span>
+        <span>Set in Syne, Hanken Grotesk &amp; JetBrains Mono</span>
         <span>React · TypeScript · GSAP · Lenis</span>
       </div>
     </footer>
