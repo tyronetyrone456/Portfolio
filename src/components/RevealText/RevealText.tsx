@@ -43,7 +43,7 @@ export function RevealText({
     const el = ref.current
     if (!el) return
     if (reducedMotion()) {
-      el.dataset.ready = '1'
+      el.style.visibility = 'visible'
       return
     }
 
@@ -64,7 +64,7 @@ export function RevealText({
           paused: hold,
           scrollTrigger: waitForIntro ? undefined : { trigger: el, start, once: true },
         })
-        el.dataset.ready = '1'
+        el.style.visibility = 'visible'
         if (hold) unsubscribe = onIntroDone(() => tween.play())
         return tween
       },
@@ -77,7 +77,7 @@ export function RevealText({
   }, [type, stagger, delay, duration, start, waitForIntro])
 
   return (
-    <Tag ref={ref} id={id} data-reveal className={className}>
+    <Tag ref={ref} id={id} className={className} style={{ visibility: 'hidden' }}>
       {children}
     </Tag>
   )

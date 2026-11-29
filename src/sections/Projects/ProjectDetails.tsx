@@ -12,9 +12,9 @@ function titleParts(project: Project): { main: string; sub?: string } {
 export function ProjectDetails({ project, index }: { project: Project; index: string }) {
   const { main, sub } = titleParts(project)
   const links = [
-    project.repoUrl && { label: 'Source code', href: project.repoUrl },
-    project.demoUrl && { label: 'Live demo', href: project.demoUrl },
-  ].filter((l): l is { label: string; href: string } => Boolean(l))
+    project.demoUrl && { label: 'Live demo', href: project.demoUrl, cursor: 'LIVE DEMO' },
+    project.repoUrl && { label: 'Source on GitHub', href: project.repoUrl, cursor: 'GITHUB' },
+  ].filter((l): l is { label: string; href: string; cursor: string } => Boolean(l))
 
   return (
     <article className="grid-12 gap-y-14">
@@ -33,7 +33,7 @@ export function ProjectDetails({ project, index }: { project: Project; index: st
             <dd>{project.category}</dd>
           </div>
           <div className="border-t border-border py-3">
-            <dt className="meta mb-2">Stack</dt>
+            <dt className="meta mb-2">Architecture / stack</dt>
             <dd>
               <ul className="space-y-0.5 text-[0.95rem]">
                 {project.stack.map((tech) => (
@@ -52,7 +52,7 @@ export function ProjectDetails({ project, index }: { project: Project; index: st
                       <a
                         href={link.href}
                         {...(isExternalUrl(link.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        data-cursor="OPEN"
+                        data-cursor={link.cursor}
                         className="link link-arrow font-display text-lg font-bold tracking-[-0.02em]"
                       >
                         {link.label} <span className="arrow">↗</span>
@@ -88,7 +88,7 @@ export function ProjectDetails({ project, index }: { project: Project; index: st
       </div>
 
       <div className="col-span-12 md:col-span-4 md:col-start-9">
-        <p className="meta mb-4">Features</p>
+        <p className="meta mb-4">Build highlights</p>
         <ol className="border-b border-border">
           {project.features.map((feature, i) => (
             <li key={feature} className="grid grid-cols-[2.2rem_1fr] border-t border-border py-3 text-[0.95rem]">

@@ -6,6 +6,8 @@ export const site = {
   name: 'Tyrone B. Fontanilla',
   initials: 'TF',
   title: 'IT Student | Aspiring Software Developer',
+  /** Positioning line shown beside the title in the hero and in link previews. */
+  role: 'Software Developer & Creative Technologist',
   headline: 'Building Digital Solutions Through Code and Creativity.',
   intro:
     "I'm a BSIT student passionate about web development, software development, and exploring technologies that solve real-world problems. I enjoy building projects, learning new tools, and continuously improving my technical skills.",

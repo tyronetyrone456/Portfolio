@@ -6,22 +6,23 @@
 /* ---------- Design tokens ----------
    Two physical stocks: warm archival paper (default) and raw matte carbon.
    One signal colour each. No gradients, no shadows; surfaces are separated by 1px hairlines. */
+/* Carbon is the default stock; paper is the alternate. */
 :root,
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f4f2ed;
-  --bg-elev: #f4f2ed;
-  --surface: #ece9e2;
-  --surface-2: #e4e0d6;
-  --border: rgba(20, 20, 19, 0.12);
-  --border-strong: rgba(20, 20, 19, 0.34);
-  --fg: #141413;
-  --fg-muted: #4f4d47;
-  --fg-subtle: #6b6860;
-  --accent: #d9381e;
-  --accent-2: #d9381e;
-  --accent-ink: #f4f2ed;
-  --grain-opacity: 0.07;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --bg-elev: #0b0b0c;
+  --surface: #121213;
+  --surface-2: #19191a;
+  --border: rgba(237, 234, 228, 0.12);
+  --border-strong: rgba(237, 234, 228, 0.34);
+  --fg: #edeae4;
+  --fg-muted: #a6a39c;
+  --fg-subtle: #86837c;
+  --accent: #ff4d1c;
+  --accent-2: #ff4d1c;
+  --accent-ink: #0b0b0c;
+  --grain-opacity: 0.03;
 
   /* Fluid type scale. */
   --fs-mega: clamp(3rem, 10.5vw, 15rem);
@@ -42,21 +43,21 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0d0d0d;
-  --bg-elev: #0d0d0d;
-  --surface: #151515;
-  --surface-2: #1c1c1c;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.34);
-  --fg: #eae8e3;
-  --fg-muted: #a39f97;
-  --fg-subtle: #85817a;
-  --accent: #e5484d;
-  --accent-2: #e5484d;
-  --accent-ink: #0d0d0d;
-  --grain-opacity: 0.05;
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f2ed;
+  --bg-elev: #f4f2ed;
+  --surface: #ece9e2;
+  --surface-2: #e4e0d6;
+  --border: rgba(20, 20, 19, 0.12);
+  --border-strong: rgba(20, 20, 19, 0.34);
+  --fg: #141413;
+  --fg-muted: #4f4d47;
+  --fg-subtle: #6b6860;
+  --accent: #d9381e;
+  --accent-2: #d9381e;
+  --accent-ink: #f4f2ed;
+  --grain-opacity: 0.06;
 }
 
 @theme inline {
@@ -177,14 +178,6 @@ body {
   line-height: 0.88;
 }
 
-/* Text that stays hidden until GSAP has split and positioned it. */
-[data-reveal]:not([data-ready]) {
-  visibility: hidden;
-}
-[data-hero-in] {
-  opacity: 0;
-}
-
 /* ---------- Surfaces ---------- */
 .rule {
   height: 1px;
@@ -197,18 +190,18 @@ body {
   border: 1px solid var(--border);
 }
 
-/* Paper grain: one static tile, multiplied into the stock. */
+/* Film grain: one static SVG tile of fractal noise at a whisper of opacity. */
 .grain {
   position: fixed;
   inset: 0;
   z-index: 200;
   pointer-events: none;
   opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-:root[data-theme='dark'] .grain {
-  mix-blend-mode: screen;
+:root[data-theme='light'] .grain {
+  filter: invert(1);
+  mix-blend-mode: multiply;
 }
 
 /* Hairline link: the rule retracts on hover. */
@@ -240,7 +233,7 @@ html.has-cursor :is(input, textarea, select) {
   cursor: text !important;
 }
 .cursor-dot,
-.cursor-label {
+.cursor-pill {
   position: fixed;
   top: 0;
   left: 0;
@@ -249,19 +242,20 @@ html.has-cursor :is(input, textarea, select) {
   will-change: transform;
 }
 .cursor-dot {
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
   background: var(--accent);
 }
-.cursor-label {
-  margin: 14px 0 0 14px;
-  padding: 0.35rem 0.55rem;
-  background: var(--fg);
-  color: var(--bg);
+.cursor-pill {
+  padding: 0.55rem 0.95rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 500;
+  font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;

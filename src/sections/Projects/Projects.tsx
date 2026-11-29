@@ -132,8 +132,8 @@ export function Projects() {
                       onPointerEnter={() => setHovered(i)}
                       onFocus={() => setHovered(i)}
                       onBlur={() => setHovered(null)}
-                      data-cursor="OPEN CASE"
-                      aria-label={`Open case: ${project.title}`}
+                      data-cursor="VIEW CASE"
+                      aria-label={`View case: ${project.title}`}
                       className={cn(
                         'index-row grid-12 w-full items-start gap-y-4 py-[clamp(1.5rem,3vw,3rem)] text-left transition-opacity duration-700',
                         hovered !== null && hovered !== i ? 'opacity-35' : 'opacity-100',

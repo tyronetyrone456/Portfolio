@@ -22,6 +22,11 @@ const COORDINATES = '14.03°N 121.59°E'
 export function Hero() {
   const section = useRef<HTMLElement>(null)
   const nameBlock = useRef<HTMLDivElement>(null)
+  // Entrance targets start at opacity 0 (inline) and GSAP brings them in once the curtain lifts.
+  const rising = useRef<HTMLElement[]>([])
+  const rise = (i: number) => (el: HTMLElement | null) => {
+    if (el) rising.current[i] = el
+  }
   const resumeStatus = useResumeStatus()
   const time = useLocalTime('Asia/Manila')
   const parts = site.name.split(' ')
@@ -31,7 +36,7 @@ export function Hero() {
   useEffect(() => {
     const root = section.current
     if (!root) return
-    const items = gsap.utils.toArray<HTMLElement>('[data-hero-in]', root)
+    const items = rising.current.filter(Boolean)
 
     if (reducedMotion()) {
       gsap.set(items, { opacity: 1 })
@@ -64,7 +69,7 @@ export function Hero() {
 
       <div className="wrap relative flex min-h-svh flex-col pt-[calc(var(--nav-h)+1.25rem)] pb-8">
         {/* Colophon row: four columns of live metadata. */}
-        <div className="grid-12 gap-y-3 border-b border-border pb-4" data-hero-in>
+        <div className="grid-12 gap-y-3 border-b border-border pb-4" ref={rise(1)} style={{ opacity: 0 }}>
           <p className="meta col-span-6 md:col-span-3">
             <b className="accent">(00)</b>&nbsp;&nbsp;Portfolio / {new Date().getFullYear()}
           </p>
@@ -98,16 +103,19 @@ export function Hero() {
         </div>
 
         <div className="grid-12 mt-[clamp(2.5rem,5vw,5rem)] gap-y-8 border-t border-border pt-6">
-          <div className="col-span-12 md:col-span-5" data-hero-in>
-            <p className="meta mb-4">{site.title}</p>
+          <div className="col-span-12 md:col-span-5" ref={rise(2)} style={{ opacity: 0 }}>
+            <p className="meta mb-1">
+              <b>{site.role}</b>
+            </p>
+            <p className="meta mb-5">{site.title}</p>
             <p className="serif max-w-[16ch] text-[clamp(2rem,3.6vw,3.8rem)] leading-[0.98]">{site.headline}</p>
           </div>
 
-          <div className="col-span-12 md:col-span-3 md:col-start-7" data-hero-in>
+          <div className="col-span-12 md:col-span-3 md:col-start-7" ref={rise(3)} style={{ opacity: 0 }}>
             <p className="max-w-sm text-muted">{site.intro}</p>
           </div>
 
-          <ul className="col-span-12 md:col-span-3 md:col-start-10" data-hero-in>
+          <ul className="col-span-12 md:col-span-3 md:col-start-10" ref={rise(4)} style={{ opacity: 0 }}>
             {[
               { href: '#projects', label: 'Selected work', mark: '↓', cursor: 'SCROLL' },
               ...(resumeStatus === 'available'

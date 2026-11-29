@@ -33,7 +33,7 @@ export function SectionHead({ id, index, label, title, description, aside }: Sec
       <RevealText
         as="h2"
         id={`${id}-title`}
-        className="mt-[clamp(2.5rem,6vw,6rem)] max-w-[14ch] text-[length:var(--fs-display)] leading-[0.92] tracking-[-0.04em]"
+        className="mt-[clamp(2.5rem,6vw,6rem)] max-w-[14em] text-[length:var(--fs-display)] leading-[0.92] tracking-[-0.04em]"
         stagger={0.12}
         duration={1.4}
       >

@@ -43,7 +43,7 @@ function Card({ certificate, index, total, onOpen }: CardProps) {
       type="button"
       data-cert-card
       onClick={() => onOpen(certificate)}
-      data-cursor="OPEN"
+      data-cursor="VIEW"
       aria-label={`View details for ${certificate.title}`}
       className={`group block w-[78vw] shrink-0 snap-start text-left sm:w-[46vw] lg:w-[clamp(300px,27vw,500px)] ${
         index % 2 === 1 ? 'lg:mt-[9vh]' : ''
