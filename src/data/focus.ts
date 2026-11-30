@@ -1,26 +1,29 @@
 import type { FocusArea } from '@/types'
 
 /**
- * Engineering focus areas. Each one restates work that already appears in the projects,
- * skills, and interests data; nothing here claims a proficiency level.
+ * Three engineering pillars. The descriptions are claims about the work, so keep them in step
+ * with what the projects actually do. Tool lists restate the skills data and this site's own stack.
  */
 export const focusAreas: FocusArea[] = [
   {
     id: 'mobile',
-    title: 'Mobile architecture',
-    summary: 'Cross-platform clients where one codebase ships as a web app and a mobile app.',
+    title: 'Cross-platform mobile systems',
+    summary:
+      'Responsive, offline-resilient mobile interfaces in React Native and Expo. Predictable state, clean navigation flows, native-feeling transitions.',
     items: ['React Native', 'Expo', 'TypeScript', 'NativeWind'],
   },
   {
     id: 'backend',
-    title: 'RESTful backend systems',
-    summary: 'REST APIs and the server logic behind them, backed by a relational database.',
+    title: 'RESTful backend & data architecture',
+    summary:
+      'Normalized schemas, role-based permissions and conflict-free scheduling logic in Django REST Framework, on a relational database.',
     items: ['Django', 'Django REST Framework', 'PostgreSQL', 'REST API Development', 'Database Design'],
   },
   {
     id: 'frontend',
-    title: 'Interactive frontend engineering',
-    summary: 'Responsive, accessible interfaces built with modern tooling.',
-    items: ['React', 'JavaScript', 'HTML5', 'CSS3', 'Responsive Web Design'],
+    title: 'Interactive frontend & motion craft',
+    summary:
+      'High-contrast, accessible web interfaces. Fluid typography, GPU-composited scroll choreography, zero visual bloat.',
+    items: ['React', 'GSAP', 'Lenis', 'CSS3', 'Responsive Web Design'],
   },
 ]

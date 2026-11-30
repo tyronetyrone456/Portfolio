@@ -8,16 +8,16 @@ export const site = {
   title: 'Mobile & full-stack systems',
   /** Positioning line shown beside the title in the hero and in link previews. */
   role: 'Software Developer & Creative Technologist',
-  headline: 'Building Digital Solutions Through Code and Creativity.',
+  headline: 'From API contract to animation frame.',
   intro:
-    'I build mobile and full-stack systems: cross-platform apps with React Native and Expo, backed by Django REST APIs. I like turning real-world problems into working software, and I keep sharpening the craft.',
+    'I build cross-platform mobile apps in React Native and Expo, and the Django REST APIs behind them. AdviSched is the working example: scheduling for students and academic advisers, live on web and mobile.',
 
   /**
    * Small badge in the hero. Only change the label if it is true, e.g.
    * "Open to internships" with tone "open". Tones: neutral | open | busy.
    */
   availability: {
-    label: 'Building · Always learning',
+    label: 'Available for roles',
     tone: 'neutral' as 'neutral' | 'open' | 'busy',
   },
 
