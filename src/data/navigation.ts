@@ -10,6 +10,9 @@ export const navItems: NavItem[] = [
   { id: 'contact', label: 'Contact' },
 ]
 
+/** The header carries four links at most; the rest live in the menu sheet, footer, and palette. */
+export const headerNav: NavItem[] = navItems.filter((item) => ['projects', 'about', 'certificates', 'contact'].includes(item.id))
+
 /** Every section on the page, used for scroll-spy (superset of the nav). */
 export const sectionIds = [
   'home',
@@ -27,10 +30,10 @@ export const sectionIds = [
 
 /** Sections that are not in the navbar highlight the closest preceding nav item. */
 export function resolveNavId(sectionId: string): string {
-  const navIds = new Set(navItems.map((item) => item.id))
+  const navIds = new Set(headerNav.map((item) => item.id))
   const index = sectionIds.indexOf(sectionId)
   for (let i = index; i >= 0; i--) {
     if (navIds.has(sectionIds[i])) return sectionIds[i]
   }
-  return navItems[0].id
+  return headerNav[0].id
 }

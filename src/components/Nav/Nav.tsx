@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { openCommandPalette } from '@/components/CommandPalette/CommandPalette'
 import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle'
-import { navItems, resolveNavId, sectionIds } from '@/data/navigation'
+import { headerNav, navItems, resolveNavId, sectionIds } from '@/data/navigation'
 import { site } from '@/data/site'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
@@ -12,7 +12,8 @@ import { reducedMotion } from '@/lib/env'
 import { useIntroDone } from '@/lib/intro'
 import { cn } from '@/utils'
 
-const links = navItems.filter((item) => item.id !== 'home')
+const links = headerNav
+const menuLinks = navItems.filter((item) => item.id !== 'home')
 
 export function Nav() {
   const header = useRef<HTMLElement>(null)
@@ -168,7 +169,7 @@ export function Nav() {
         style={{ clipPath: 'inset(0 0 100% 0)' }}
       >
         <ul>
-          {links.map((item, i) => (
+          {menuLinks.map((item, i) => (
             <li key={item.id} className="overflow-hidden border-t border-border">
               <a
                 href={`#${item.id}`}
