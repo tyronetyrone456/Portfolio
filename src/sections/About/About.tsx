@@ -23,12 +23,12 @@ export function About() {
   const { facts, bio, photo } = profile
 
   const factRows = [
-    { label: 'Degree', value: facts.degree },
+    { label: 'Based in', value: facts.location ? `${facts.location.replace(/ City/, '')}, PH` : undefined },
+    { label: 'Focus', value: facts.focus },
+    { label: 'Education', value: facts.education },
     { label: 'University', value: facts.university },
     { label: 'Year level', value: facts.yearLevel },
-    { label: 'Location', value: facts.location },
     { label: 'Goals', value: facts.goals },
-    { label: 'Focus', value: 'Web, backend, and database development' },
   ].filter((row) => row.value)
 
   useEffect(() => {
@@ -96,10 +96,10 @@ export function About() {
           label="About / Background"
           title={
             <>
-              A student who <em className="serif font-normal">builds</em> to learn
+              How I <em className="serif font-normal">build</em>
             </>
           }
-          description="A little context on who I am and where I'm heading."
+          description="Backend reliability and frontend craft, in the same hands."
         />
 
         <div className="grid-12 gap-y-14">
@@ -150,7 +150,7 @@ export function About() {
               {factRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-border py-3">
                   <dt className="meta pt-0.5">{row.label}</dt>
-                  <dd className="text-[0.95rem]">{row.value}</dd>
+                  <dd className="font-mono text-[0.78rem] leading-snug tracking-[0.03em] uppercase">{row.value}</dd>
                 </div>
               ))}
             </dl>

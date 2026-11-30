@@ -22,7 +22,7 @@ export function Focus() {
               Where the <em className="serif font-normal">engineering</em> goes
             </>
           }
-          description="Three areas the work keeps returning to."
+          description="Three layers of one system: the phone, the API, the interface."
           aside={`${pad(focusAreas.length)} areas`}
         />
 
