@@ -102,9 +102,13 @@ export function Cursor() {
     }
     // Sheets wipe in over ~1s and clipped areas are not hit-testable, so look again once they settle.
     let settle = 0
+    let quick = 0
     const onClick = () => {
       scheduleRecheck()
       window.clearTimeout(settle)
+      window.clearTimeout(quick)
+      // State set by the click itself (a label that flips to "COPIED") lands a frame later.
+      quick = window.setTimeout(scheduleRecheck, 120)
       settle = window.setTimeout(scheduleRecheck, 1100)
     }
     const onLeave = () => {
@@ -121,6 +125,7 @@ export function Cursor() {
     return () => {
       cancelAnimationFrame(recheck)
       window.clearTimeout(settle)
+      window.clearTimeout(quick)
       document.documentElement.classList.remove('has-cursor')
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', scheduleRecheck)

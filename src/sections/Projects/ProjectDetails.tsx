@@ -3,6 +3,7 @@ import { Magnetic } from '@/components/Magnetic/Magnetic'
 import { SampleBadge } from '@/components/SampleBadge/SampleBadge'
 import { ScreenPlates } from '@/components/ScreenPlates/ScreenPlates'
 import type { Project } from '@/types'
+import { SystemFlow } from './SystemFlow'
 import { isExternalUrl, isSample } from '@/utils'
 
 function titleParts(project: Project): { main: string; sub?: string } {
@@ -119,7 +120,7 @@ export function ProjectDetails({ project, index }: { project: Project; index: st
 
       <Chapter n={next()} label="System overview">
         <p className="mb-8 max-w-3xl font-serif text-[clamp(1.6rem,2.7vw,2.7rem)] leading-[1.08]">{project.description}</p>
-        {hasTiers && <SystemDiagram project={project} />}
+        {project.flow ? <SystemFlow nodes={project.flow} /> : hasTiers && <SystemDiagram project={project} />}
       </Chapter>
 
       <Chapter n={next()} label={hasTiers ? 'Client and API' : 'System architecture'}>

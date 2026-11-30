@@ -45,6 +45,8 @@ export interface Project extends Publishable {
   highlights?: string[]
   /** The system as tiers, drawn left to right in the overview diagram and compared side by side. */
   tiers?: Array<{ name: string; role: string; items: string[]; note?: string }>
+  /** Clickable system flow shown in the case study; each node expands into its engineering notes. */
+  flow?: FlowNode[]
   /** Detail crops of `image`, shown as plates. `x`/`y` are the focal point as a 0–1 fraction of the image, `zoom` the magnification. */
   screens?: Array<{ label: string; x: number; y: number; zoom: number }>
 }
@@ -107,6 +109,21 @@ export interface TimelineEntry extends Publishable {
   period?: string
   description?: string
   highlights?: string[]
+}
+
+export interface FlowNode {
+  id: string
+  /** Short mono tag, e.g. "CLIENT". */
+  tag: string
+  name: string
+  /** Label of the connector leading to the next node. */
+  link?: string
+  summary: string
+  decisions: string[]
+  /** One line per hop, in order: who acts and what happens. */
+  steps: Array<{ actor: string; text: string }>
+  /** The problem this tier exists to solve. */
+  challenge: string
 }
 
 export interface FocusArea {

@@ -52,6 +52,63 @@ export const projects: Project[] = [
         note: 'A REST API backs the client and stores its data.',
       },
     ],
+    // Written from the project's own description and screens (roles, availability, appointment
+    // statuses); review the wording against the real implementation before relying on it.
+    flow: [
+      {
+        id: 'client',
+        tag: 'CLIENT',
+        name: 'React Native / Expo',
+        link: 'REST · JSON',
+        summary: 'The interface students and advisers use: dashboard, booking, schedule, meetings and consultation history.',
+        decisions: [
+          'One Expo codebase serves both the web app and the mobile app.',
+          'TypeScript across the client, so the shapes of appointments and statuses are checked at build time.',
+          'NativeWind for styling, so web and mobile share one set of design tokens.',
+        ],
+        steps: [
+          { actor: 'STUDENT', text: 'chooses an adviser and a time, adds a topic, and submits the request' },
+          { actor: 'CLIENT', text: 'sends it to the API and shows the appointment as Pending' },
+          { actor: 'CLIENT', text: 'refreshes the dashboard counts when the status changes' },
+        ],
+        challenge: 'Two platforms, one interface: students and advisers get the same product on a phone or in a browser without two codebases to maintain.',
+      },
+      {
+        id: 'api',
+        tag: 'API',
+        name: 'Django REST & Auth',
+        link: 'domain logic',
+        summary: 'The Django REST API that the client talks to; it knows who is signed in and what that role may do.',
+        decisions: [
+          'Django REST Framework exposes the system as a REST API for both clients.',
+          'Sessions are tied to a signed-in user, with student and adviser roles seeing different things.',
+          'Notifications and activity logs are produced server side, next to the change that caused them.',
+        ],
+        steps: [
+          { actor: 'CLIENT', text: 'sends a request with the signed-in user' },
+          { actor: 'API', text: 'identifies the user and role, and rejects what that role may not do' },
+          { actor: 'API', text: 'hands the booking to the scheduling logic and returns the stored appointment as JSON' },
+        ],
+        challenge: 'Two kinds of user on one API: a student and an adviser look at the same appointment, but may only do different things to it.',
+      },
+      {
+        id: 'engine',
+        tag: 'ENGINE',
+        name: 'Scheduling & Conflict Engine',
+        summary: 'The rules around time: adviser availability, booking requests, and the life of an appointment.',
+        decisions: [
+          'Advisers publish availability; students request time inside it.',
+          'An appointment moves through explicit statuses: Pending, Approved, Rejected, Rescheduled, Completed, Cancelled.',
+          'PostgreSQL holds appointments, availability and history as relational data.',
+        ],
+        steps: [
+          { actor: 'ENGINE', text: 'checks the requested time against the adviser’s availability' },
+          { actor: 'ENGINE', text: 'stores the appointment as Pending and records the activity' },
+          { actor: 'ADVISER', text: 'approves, rejects or reschedules; the engine updates the status and notifies the student' },
+        ],
+        challenge: 'One slot, two people: a request has to land on time the adviser actually offered, and every status change has to leave both sides looking at the same truth.',
+      },
+    ],
     screens: [
       { label: 'Navigation', x: 0.085, y: 0.26, zoom: 2.7 },
       { label: 'Dashboard', x: 0.36, y: 0.2, zoom: 2.2 },

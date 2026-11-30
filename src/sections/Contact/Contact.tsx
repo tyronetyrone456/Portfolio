@@ -6,6 +6,7 @@ import { site } from '@/data/site'
 import { socialLinks } from '@/data/socialLinks'
 import { useBatchReveal } from '@/hooks/useBatchReveal'
 import { useToast } from '@/hooks/useToast'
+import { copyText } from '@/lib/clipboard'
 import { isExternalUrl } from '@/utils'
 import { ContactForm } from './ContactForm'
 
@@ -23,14 +24,11 @@ export function Contact() {
   const extras = socialLinks.filter((l) => l.kind === 'other' && l.url)
 
   const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(email)
-      setCopied(true)
-      toast('Email address copied.', 'success')
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      toast('Could not copy automatically. Please copy it manually.', 'error')
-    }
+    const ok = await copyText(email)
+    if (!ok) return toast('Could not copy automatically. Please copy it manually.', 'error')
+    setCopied(true)
+    toast('Email address copied.', 'success')
+    window.setTimeout(() => setCopied(false), 2000)
   }
 
   return (

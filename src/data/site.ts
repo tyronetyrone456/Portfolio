@@ -21,6 +21,12 @@ export const site = {
     tone: 'neutral' as 'neutral' | 'open' | 'busy',
   },
 
+  /** Status badge in the footer. Change it whenever your availability changes. */
+  status: {
+    label: 'Available for roles & collaborations',
+    open: true,
+  },
+
   /** Sample (unconfirmed) projects/certificates/repos show only in `npm run dev`. */
   showSamples: import.meta.env.DEV,
 
