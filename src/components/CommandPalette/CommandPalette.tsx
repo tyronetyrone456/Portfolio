@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, CornerDownLeft, Download, Mail, Moon, Search, Sun } from 'lucide-react'
+import { ArrowUpRight, Copy, CornerDownLeft, Download, Eye, Moon, Search, Sun } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { navItems } from '@/data/navigation'
 import { site } from '@/data/site'
@@ -9,6 +9,8 @@ import { socialLinks } from '@/data/socialLinks'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useResumeStatus } from '@/hooks/useResumeAvailable'
 import { useTheme } from '@/hooks/useTheme'
+import { useToast } from '@/hooks/useToast'
+import { copyText } from '@/lib/clipboard'
 import { scrollToTarget } from '@/lib/scroll'
 import { cn, isExternalUrl } from '@/utils'
 import { EASE } from '@/utils/motion'
@@ -19,6 +21,8 @@ interface Command {
   group: 'Go to' | 'Actions' | 'Links'
   icon: LucideIcon
   hint?: string
+  /** Extra words the search also matches, e.g. "mail" for Copy email. */
+  keywords?: string
   run: () => void
 }
 
@@ -38,6 +42,7 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null)
   const { theme, toggleTheme } = useTheme()
   const resumeStatus = useResumeStatus()
+  const { toast } = useToast()
 
   const close = useCallback(() => {
     setOpen(false)
@@ -74,53 +79,84 @@ export function CommandPalette() {
       if (el) scrollToTarget(id === 'home' ? 0 : el)
       history.replaceState(null, '', `#${id}`)
     }
-    const list: Command[] = navItems.map((item) => ({
-      id: `go-${item.id}`,
-      label: item.label,
-      group: 'Go to',
-      icon: ArrowUpRight,
-      run: goTo(item.id),
-    }))
-    list.push({
-      id: 'theme',
-      label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
-      group: 'Actions',
-      icon: theme === 'dark' ? Sun : Moon,
-      run: toggleTheme,
-    })
-    if (resumeStatus === 'available') {
+    const jump: Record<string, string> = { projects: 'Jump to Selected Work', about: 'Jump to About' }
+    const list: Command[] = navItems
+      .filter((item) => item.id !== 'home')
+      .map((item) => ({
+        id: `go-${item.id}`,
+        label: jump[item.id] ?? `Jump to ${item.label}`,
+        group: 'Go to' as const,
+        icon: ArrowUpRight,
+        run: goTo(item.id),
+      }))
+
+    const email = site.contact.email
+    if (email) {
       list.push({
-        id: 'resume',
-        label: 'Download resume',
+        id: 'copy-email',
+        label: 'Copy email address',
         group: 'Actions',
-        icon: Download,
-        run: () => {
-          const a = document.createElement('a')
-          a.href = site.resume.path
-          a.download = site.resume.downloadName
-          a.click()
+        icon: Copy,
+        hint: email,
+        keywords: 'mail contact',
+        run: async () => {
+          const ok = await copyText(email)
+          toast(ok ? 'Email address copied.' : 'Could not copy automatically. Please copy it manually.', ok ? 'success' : 'error')
         },
       })
     }
-    for (const link of socialLinks.filter((l) => l.url)) {
+    if (resumeStatus === 'available') {
+      list.push(
+        {
+          id: 'resume-view',
+          label: 'View resume',
+          group: 'Actions',
+          icon: Eye,
+          keywords: 'cv pdf',
+          run: () => window.open(site.resume.path, '_blank', 'noopener,noreferrer'),
+        },
+        {
+          id: 'resume',
+          label: 'Download resume',
+          group: 'Actions',
+          icon: Download,
+          keywords: 'cv pdf',
+          run: () => {
+            const a = document.createElement('a')
+            a.href = site.resume.path
+            a.download = site.resume.downloadName
+            a.click()
+          },
+        },
+      )
+    }
+    list.push({
+      id: 'theme',
+      label: theme === 'dark' ? 'Switch to paper theme' : 'Switch to carbon theme',
+      group: 'Actions',
+      icon: theme === 'dark' ? Sun : Moon,
+      keywords: 'light dark',
+      run: toggleTheme,
+    })
+    for (const link of socialLinks.filter((l) => l.url && l.kind !== 'email')) {
       list.push({
         id: `link-${link.id}`,
-        label: link.kind === 'email' ? 'Send an email' : `Open ${link.label}`,
+        label: `Open ${link.label}`,
         group: 'Links',
-        icon: link.kind === 'email' ? Mail : ArrowUpRight,
-        hint: link.kind === 'email' ? site.contact.email : undefined,
+        icon: ArrowUpRight,
         run: () => {
           if (isExternalUrl(link.url)) window.open(link.url, '_blank', 'noopener,noreferrer')
           else window.location.href = link.url
         },
       })
     }
-    return list
-  }, [theme, toggleTheme, resumeStatus])
+    const order = { 'Go to': 0, Actions: 1, Links: 2 } as const
+    return list.sort((a, b) => order[a.group] - order[b.group])
+  }, [theme, toggleTheme, resumeStatus, toast])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return q ? commands.filter((c) => c.label.toLowerCase().includes(q)) : commands
+    return q ? commands.filter((c) => `${c.label} ${c.keywords ?? ''}`.toLowerCase().includes(q)) : commands
   }, [commands, query])
 
   useEffect(() => setActive(0), [query])
@@ -188,7 +224,7 @@ export function CommandPalette() {
               </kbd>
             </div>
 
-            <ul ref={listRef} role="listbox" aria-label="Commands" data-lenis-prevent className="max-h-80 overflow-y-auto p-2">
+            <ul ref={listRef} role="listbox" aria-label="Commands" data-lenis-prevent className="max-h-[min(24rem,52dvh)] overflow-y-auto p-2">
               {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-subtle">No results</li>}
               {results.map((command, index) => {
                 const Icon = command.icon

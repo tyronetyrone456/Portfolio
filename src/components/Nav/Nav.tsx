@@ -13,6 +13,7 @@ import { useIntroDone } from '@/lib/intro'
 import { cn } from '@/utils'
 
 const links = headerNav
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.userAgent)
 const menuLinks = navItems.filter((item) => item.id !== 'home')
 
 export function Nav() {
@@ -137,9 +138,9 @@ export function Nav() {
               onClick={openCommandPalette}
               aria-label="Open command palette"
               data-cursor="SEARCH"
-              className="meta hidden whitespace-nowrap transition-colors hover:text-fg xl:inline"
+              className="meta hidden whitespace-nowrap rounded-full border border-border-strong px-3 py-1.5 transition-colors duration-500 hover:border-fg hover:text-fg md:inline"
             >
-              <kbd>Ctrl K</kbd>
+              <kbd className="font-mono">[{isMac ? '⌘' : 'CTRL '}K MENU]</kbd>
             </button>
             <span className="hidden sm:block">
               <ThemeToggle />
